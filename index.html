@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadence GTM — Orchestrated B2B SaaS Annual & Quarterly Planning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #eff6ff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0891b2;
+      --chart-3: #d97706;
+      --chart-4: #16a34a;
+      --chart-5: #4f46e5;
+      --chart-6: #db2777;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --content: #111827;
+        --card: #111827;
+        --sidebar: #0f172a;
+        --border: #1e293b;
+        --card-border: #1e293b;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #1e293b;
+        --secondary-foreground: #f8fafc;
+        --accent: #172554;
+        --link: #60a5fa;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-1: #3b82f6;
+        --chart-2: #22d3ee;
+        --chart-3: #f59e0b;
+        --chart-4: #22c55e;
+        --chart-5: #818cf8;
+        --chart-6: #f472b6;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    .nav-btn {
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-btn[data-active="true"] {
+      background: var(--accent);
+      color: var(--foreground);
+      font-weight: 600;
+    }
+    .pill-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .strategy-card[data-active="true"] {
+      border-color: var(--primary);
+      background: var(--accent);
+    }
+    .soft-badge-ok {
+      background: color-mix(in srgb, var(--success) 15%, transparent);
+      color: var(--success);
+    }
+    .soft-badge-warn {
+      background: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--warning);
+    }
+    .soft-badge-err {
+      background: color-mix(in srgb, var(--error) 15%, transparent);
+      color: var(--error);
+    }
+    .soft-badge-info {
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      color: var(--primary);
+    }
+    .soft-badge-muted {
+      background: var(--secondary);
+      color: var(--muted-foreground);
+    }
+    .toast-enter {
+      animation: toastSlide 0.22s ease-out;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Sidebar (Desktop) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] p-4 gap-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+      <div class="flex items-center gap-2.5 px-1">
+        <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 17l6-6 4 4 8-8"/>
+            <path d="M17 7h4v4"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-semibold tracking-tight truncate">Cadence GTM</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">Orchestrated Planning OS</div>
+        </div>
+      </div>
+
+      <!-- Scenario Selector -->
+      <div class="space-y-1.5">
+        <label for="scenario-select-desktop" class="block text-xs font-medium text-[var(--muted-foreground)] px-1">Planning Scenario</label>
+        <select id="scenario-select-desktop" class="w-full rounded-lg bg-[var(--card)] border border-[var(--border)] px-2.5 py-2 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+          <option value="base">FY27 Base Plan ($14.8M)</option>
+          <option value="hypergrowth">Hypergrowth Push ($19.5M)</option>
+          <option value="efficient">Rule-of-40 Efficient ($10.8M)</option>
+        </select>
+      </div>
+
+      <!-- Navigation -->
+      <nav id="desktop-nav" class="flex-1 space-y-4" aria-label="GTM Planning Modules"></nav>
+
+      <!-- Bottom Actions -->
+      <div class="pt-3 border-t border-[var(--border)] space-y-2">
+        <button id="btn-auto-orchestrate-sidebar" type="button" class="w-full py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer flex items-center justify-center gap-1.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4-2.1 2.1M8.7 15.3l-2.1 2.1m0-11.8 2.1 2.1m6.6 6.6 2.1 2.1"/></svg>
+          Auto-Orchestrate Plan
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-reset-sidebar" type="button" class="py-1.5 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] hover:bg-[var(--accent)] transition cursor-pointer">Reset</button>
+          <button id="btn-export-sidebar" type="button" class="py-1.5 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] hover:bg-[var(--accent)] transition cursor-pointer">Export JSON</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Mobile / Compact Header & Tabs -->
+      <header class="lg:hidden bg-[var(--sidebar)] border-b border-[var(--border)] px-3 pt-3 pb-2 space-y-2.5 sticky top-0 z-20">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+            </div>
+            <span class="text-sm font-semibold truncate">Cadence GTM</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="scenario-select-mobile" aria-label="Planning Scenario" class="rounded-md bg-[var(--card)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)]">
+              <option value="base">Base Plan</option>
+              <option value="hypergrowth">Hypergrowth</option>
+              <option value="efficient">Rule-of-40</option>
+            </select>
+            <button id="btn-auto-orchestrate-mobile" type="button" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Orchestrate</button>
+          </div>
+        </div>
+        <nav id="mobile-nav" class="flex items-center gap-1.5 overflow-x-auto pb-1 whitespace-nowrap" aria-label="Mobile Navigation"></nav>
+      </header>
+
+      <!-- Persistent Top Live Reconciliation Bar -->
+      <section class="bg-[var(--card)] border-b border-[var(--border)] px-4 sm:px-6 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <h1 id="page-title" class="text-base sm:text-lg font-semibold tracking-tight truncate">Allocation & Reconciliation Dashboard</h1>
+              <span id="page-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium soft-badge-info">FY2027</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <div id="horizon-switcher" class="inline-flex rounded-lg bg-[var(--background)] border border-[var(--border)] p-0.5 text-xs">
+                <button type="button" data-horizon="annual" class="pill-btn px-2.5 py-1 rounded-md cursor-pointer transition">Annual</button>
+                <button type="button" data-horizon="0" class="pill-btn px-2 py-1 rounded-md cursor-pointer transition">Q1</button>
+                <button type="button" data-horizon="1" class="pill-btn px-2 py-1 rounded-md cursor-pointer transition">Q2</button>
+                <button type="button" data-horizon="2" class="pill-btn px-2 py-1 rounded-md cursor-pointer transition">Q3</button>
+                <button type="button" data-horizon="3" class="pill-btn px-2 py-1 rounded-md cursor-pointer transition">Q4</button>
+              </div>
+              <button id="btn-auto-orchestrate-top" type="button" class="hidden sm:inline-flex lg:hidden items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Auto-Orchestrate</button>
+            </div>
+          </div>
+
+          <!-- 4 Live Reconciliation Health Cards -->
+          <div id="health-strip" class="grid grid-cols-2 xl:grid-cols-4 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- Active View Container -->
+      <main id="main-content" class="flex-1 px-4 sm:px-6 py-5">
+        <div id="view-root" class="max-w-7xl mx-auto space-y-5"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Export JSON Modal -->
+  <div id="export-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.45);">
+    <div class="w-full max-w-2xl rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold">Export Orchestrated GTM Plan (JSON)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Includes Leadership guardrails, all 5 GTM function inputs, quarterly pacing, attribution splits, and RACI governance.</p>
+        </div>
+        <button id="btn-close-export" type="button" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-xs hover:bg-[var(--accent)] cursor-pointer">Close</button>
+      </div>
+      <textarea id="export-json-text" readonly class="w-full h-64 rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 text-xs font-mono text-[var(--foreground)] focus:outline-none"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btn-copy-export" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GTM PLANNING ENGINE & SCENARIOS (Deterministic SaaS Financial Model)
+    // =========================================================================
+    const SCENARIOS = {
+      base: {
+        id: 'base',
+        name: 'FY27 Base Plan',
+        description: 'Balanced enterprise + PLG plan targeting $14.8M Net New ARR (+62% YoY).',
+        leadership: {
+          fiscalYear: 'FY2027',
+          beginningArr: 24000000,
+          targetNetNewArr: 14800000,
+          targetNrr: 114,
+          targetGrr: 91,
+          budgetCap: 15500000,
+          headcountCap: 74,
+          maxCacPaybackMonths: 18,
+          minMagicNumber: 0.85,
+          targetPipelineCoverage: 3.8,
+          grossMarginPct: 80,
+          seasonality: [20, 24, 25, 31],
+          allocationStrategy: 'balanced',
+          attributionModel: 'shared',
+          sharedWeights: { marketing: 35, sales: 50, partners: 15 }
+        },
+        sales: {
+          startingAEs: 10,
+          plannedNewAEs: 5,
+          aeAnnualQuota: 780000,
+          rampMonths: 4,
+          expectedAttainmentPct: 82,
+          attritionPct: 12,
+          avgAcv: 48000,
+          winRatePct: 24,
+          salesCycleDays: 75,
+          sdrToAeRatio: 0.55,
+          seToAeRatio: 0.25,
+          outboundSelfSourcePct: 30,
+          aeLoadedCost: 225000,
+          sdrLoadedCost: 105000,
+          seLoadedCost: 195000,
+          programBudget: 420000
+        },
+        marketing: {
+          headcount: 13,
+          avgLoadedCost: 155000,
+          programBudget: 2250000,
+          costPerMql: 420,
+          mqlToSqlPct: 7.5,
+          avgSqlDealSize: 48000,
+          plgBudgetSharePct: 18,
+          channelMix: { paidDigital: 38, contentSeo: 24, eventsField: 22, abm: 16 }
+        },
+        partners: {
+          headcount: 5,
+          avgLoadedCost: 175000,
+          mdfBudget: 400000,
+          activePartners: 18,
+          newPartnersPlanned: 8,
+          partnerRampQuarters: 2,
+          dealsPerPartnerYear: 2.5,
+          avgAcv: 42000,
+          winRatePct: 30,
+          resellSharePct: 45,
+          partnerCommissionPct: 20
+        },
+        selfServe: {
+          headcount: 6,
+          avgLoadedCost: 190000,
+          programBudget: 340000,
+          monthlySignups: 3200,
+          qoqOrganicGrowthPct: 7,
+          activationRatePct: 28,
+          paidConversionPct: 7.5,
+          annualArpa: 2600,
+          monthlyChurnPct: 2.0,
+          pqlHandoffRatePct: 2.2,
+          pqlAvgDealSize: 32000
+        },
+        expansion: {
+          csmHeadcount: 15,
+          csmLoadedCost: 145000,
+          amHeadcount: 4,
+          amLoadedCost: 185000,
+          programBudget: 280000,
+          maxArrPerCsm: 2200000,
+          grrPct: 91,
+          grossExpansionPct: 23,
+          csExpansionOwnershipPct: 65
+        }
+      },
+
+      hypergrowth: {
+        id: 'hypergrowth',
+        name: 'Hypergrowth Push',
+        description: 'Aggressive $19.5M Net New ARR target with expanded AE hiring & demand gen.',
+        leadership: {
+          fiscalYear: 'FY2027',
+          beginningArr: 24000000,
+          targetNetNewArr: 19500000,
+          targetNrr: 118,
+          targetGrr: 92,
+          budgetCap: 21500000,
+          headcountCap: 102,
+          maxCacPaybackMonths: 22,
+          minMagicNumber: 0.80,
+          targetPipelineCoverage: 3.8,
+          grossMarginPct: 80,
+          seasonality: [18, 23, 26, 33],
+          allocationStrategy: 'growth',
+          attributionModel: 'shared',
+          sharedWeights: { marketing: 40, sales: 45, partners: 15 }
+        },
+        sales: {
+          startingAEs: 12,
+          plannedNewAEs: 12,
+          aeAnnualQuota: 800000,
+          rampMonths: 4,
+          expectedAttainmentPct: 80,
+          attritionPct: 14,
+          avgAcv: 52000,
+          winRatePct: 23,
+          salesCycleDays: 80,
+          sdrToAeRatio: 0.65,
+          seToAeRatio: 0.25,
+          outboundSelfSourcePct: 28,
+          aeLoadedCost: 230000,
+          sdrLoadedCost: 105000,
+          seLoadedCost: 195000,
+          programBudget: 640000
+        },
+        marketing: {
+          headcount: 18,
+          avgLoadedCost: 158000,
+          programBudget: 4400000,
+          costPerMql: 450,
+          mqlToSqlPct: 7.2,
+          avgSqlDealSize: 52000,
+          plgBudgetSharePct: 16,
+          channelMix: { paidDigital: 44, contentSeo: 18, eventsField: 22, abm: 16 }
+        },
+        partners: {
+          headcount: 7,
+          avgLoadedCost: 175000,
+          mdfBudget: 620000,
+          activePartners: 22,
+          newPartnersPlanned: 14,
+          partnerRampQuarters: 2,
+          dealsPerPartnerYear: 2.7,
+          avgAcv: 46000,
+          winRatePct: 29,
+          resellSharePct: 42,
+          partnerCommissionPct: 20
+        },
+        selfServe: {
+          headcount: 8,
+          avgLoadedCost: 190000,
+          programBudget: 480000,
+          monthlySignups: 4200,
+          qoqOrganicGrowthPct: 9,
+          activationRatePct: 29,
+          paidConversionPct: 7.8,
+          annualArpa: 2700,
+          monthlyChurnPct: 1.9,
+          pqlHandoffRatePct: 2.5,
+          pqlAvgDealSize: 34000
+        },
+        expansion: {
+          csmHeadcount: 19,
+          csmLoadedCost: 145000,
+          amHeadcount: 6,
+          amLoadedCost: 185000,
+          programBudget: 380000,
+          maxArrPerCsm: 2200000,
+          grrPct: 92,
+          grossExpansionPct: 25,
+          csExpansionOwnershipPct: 60
+        }
+      },
+
+      efficient: {
+        id: 'efficient',
+        name: 'Rule-of-40 Efficient',
+        description: 'Capital-efficient plan prioritizing NRR, PLG velocity, and <14 mo CAC payback.',
+        leadership: {
+          fiscalYear: 'FY2027',
+          beginningArr: 24000000,
+          targetNetNewArr: 10800000,
+          targetNrr: 116,
+          targetGrr: 93,
+          budgetCap: 11200000,
+          headcountCap: 56,
+          maxCacPaybackMonths: 14,
+          minMagicNumber: 0.95,
+          targetPipelineCoverage: 3.5,
+          grossMarginPct: 82,
+          seasonality: [22, 24, 25, 29],
+          allocationStrategy: 'plg',
+          attributionModel: 'w_shaped',
+          sharedWeights: { marketing: 35, sales: 45, partners: 20 }
+        },
+        sales: {
+          startingAEs: 7,
+          plannedNewAEs: 2,
+          aeAnnualQuota: 760000,
+          rampMonths: 3,
+          expectedAttainmentPct: 85,
+          attritionPct: 10,
+          avgAcv: 46000,
+          winRatePct: 26,
+          salesCycleDays: 65,
+          sdrToAeRatio: 0.45,
+          seToAeRatio: 0.22,
+          outboundSelfSourcePct: 34,
+          aeLoadedCost: 220000,
+          sdrLoadedCost: 100000,
+          seLoadedCost: 190000,
+          programBudget: 260000
+        },
+        marketing: {
+          headcount: 9,
+          avgLoadedCost: 150000,
+          programBudget: 1650000,
+          costPerMql: 370,
+          mqlToSqlPct: 8.2,
+          avgSqlDealSize: 46000,
+          plgBudgetSharePct: 28,
+          channelMix: { paidDigital: 26, contentSeo: 40, eventsField: 14, abm: 20 }
+        },
+        partners: {
+          headcount: 4,
+          avgLoadedCost: 170000,
+          mdfBudget: 280000,
+          activePartners: 16,
+          newPartnersPlanned: 8,
+          partnerRampQuarters: 2,
+          dealsPerPartnerYear: 2.6,
+          avgAcv: 42000,
+          winRatePct: 32,
+          resellSharePct: 50,
+          partnerCommissionPct: 18
+        },
+        selfServe: {
+          headcount: 6,
+          avgLoadedCost: 185000,
+          programBudget: 360000,
+          monthlySignups: 4100,
+          qoqOrganicGrowthPct: 9,
+          activationRatePct: 31,
+          paidConversionPct: 8.2,
+          annualArpa: 2800,
+          monthlyChurnPct: 1.7,
+          pqlHandoffRatePct: 2.6,
+          pqlAvgDealSize: 32000
+        },
+        expansion: {
+          csmHeadcount: 15,
+          csmLoadedCost: 142000,
+          amHeadcount: 3,
+          amLoadedCost: 180000,
+          programBudget: 220000,
+          maxArrPerCsm: 2400000,
+          grrPct: 93,
+          grossExpansionPct: 23,
+          csExpansionOwnershipPct: 70
+        }
+      }
+    };
+
+    const DEFAULT_RACI = [
+      { id: 'pipeline_gen', process: 'Demand & Pipeline Generation', sla: '3.8x Sales Coverage', sales: 'C', marketing: 'A', partners: 'R', selfServe: 'R', expansion: 'I' },
+      { id: 'inbound_qual', process: 'Inbound MQL → SQO Qualification', sla: '< 2 hr Speed-to-Lead', sales: 'A', marketing: 'R', partners: 'I', selfServe: 'C', expansion: 'I' },
+      { id: 'pql_handoff', process: 'PLG PQL → Sales-Assisted Handoff', sla: '>= 28% PQL Accept', sales: 'R', marketing: 'I', partners: 'I', selfServe: 'A', expansion: 'C' },
+      { id: 'cosell_close', process: 'Partner Co-Sell & Resell Closing', sla: 'Deal Reg < 24 hr', sales: 'R', marketing: 'I', partners: 'A', selfServe: 'I', expansion: 'C' },
+      { id: 'onboarding', process: 'Customer Onboarding & Time-to-Value', sla: '< 30 Days First Value', sales: 'C', marketing: 'I', partners: 'C', selfServe: 'R', expansion: 'A' },
+      { id: 'renewal_mgmt', process: 'Annual Renewal & Churn Defense', sla: '>= 91% GRR Target', sales: 'I', marketing: 'I', partners: 'C', selfServe: 'R', expansion: 'A' },
+      { id: 'expansion_upsell', process: 'Multi-Product Upsell & Seat Growth', sla: '>= 114% NRR Target', sales: 'C', marketing: 'C', partners: 'C', selfServe: 'R', expansion: 'A' },
+      { id: 'attribution_gov', process: 'Revenue Attribution & Quota Credit', sla: 'Monthly RevOps Audit', sales: 'C', marketing: 'C', partners: 'C', selfServe: 'C', expansion: 'A' }
+    ];
+
+    function normalizeSeasonality(raw) {
+      const nums = raw.map((v) => Math.max(1, Number(v) || 0));
+      const sum = nums.reduce((a, b) => a + b, 0) || 100;
+      return nums.map((v) => (v / sum) * 100);
+    }
+
+    function evaluatePlan(plan) {
+      const { leadership, sales, marketing, partners, selfServe, expansion } = plan;
+      const seasonality = normalizeSeasonality(leadership.seasonality);
+      const qWeights = seasonality.map((p) => p / 100);
+
+      // 1. SALES
+      const rampFactor = Math.max(0.25, 1 - sales.rampMonths / 16);
+      const retentionFactor = 1 - (sales.attritionPct / 100) * 0.5;
+      const effectiveAEs = sales.startingAEs * retentionFactor + sales.plannedNewAEs * rampFactor * retentionFactor;
+      const totalAEsEnd = sales.startingAEs + sales.plannedNewAEs;
+      const sdrCount = Math.round(totalAEsEnd * sales.sdrToAeRatio);
+      const seCount = Math.round(totalAEsEnd * sales.seToAeRatio);
+      const salesTotalHC = totalAEsEnd + sdrCount + seCount;
+
+      const avgAEs = sales.startingAEs + sales.plannedNewAEs * 0.55;
+      const avgSDRs = avgAEs * sales.sdrToAeRatio;
+      const avgSEs = avgAEs * sales.seToAeRatio;
+      const salesPayroll = avgAEs * sales.aeLoadedCost + avgSDRs * sales.sdrLoadedCost + avgSEs * sales.seLoadedCost;
+      const salesBudget = salesPayroll + sales.programBudget;
+
+      const salesQuotaCapacity = effectiveAEs * sales.aeAnnualQuota;
+      const salesCapacityBookings = salesQuotaCapacity * (sales.expectedAttainmentPct / 100);
+
+      const winRate = Math.max(0.05, sales.winRatePct / 100);
+      const pipelineNeededByWinRate = salesCapacityBookings / winRate;
+      const pipelineNeededByCoverage = salesCapacityBookings * leadership.targetPipelineCoverage;
+      const salesPipelineNeeded = Math.max(pipelineNeededByWinRate, pipelineNeededByCoverage);
+      const salesOutboundPipeline = salesPipelineNeeded * (sales.outboundSelfSourcePct / 100);
+
+      // 2. MARKETING
+      const marketingPayroll = marketing.headcount * marketing.avgLoadedCost;
+      const marketingBudget = marketingPayroll + marketing.programBudget;
+      const mktDemandBudget = marketing.programBudget * (1 - marketing.plgBudgetSharePct / 100);
+      const mktPlgBudget = marketing.programBudget * (marketing.plgBudgetSharePct / 100);
+
+      const mix = marketing.channelMix;
+      const mixTotal = (mix.paidDigital + mix.contentSeo + mix.eventsField + mix.abm) || 100;
+      const qualityBoost = 1 + ((mix.abm / mixTotal) * 0.12 + (mix.contentSeo / mixTotal) * 0.08 - (mix.paidDigital / mixTotal) * 0.04);
+
+      const mqlsGenerated = mktDemandBudget / Math.max(20, marketing.costPerMql);
+      const sqlsGenerated = mqlsGenerated * (marketing.mqlToSqlPct / 100) * qualityBoost;
+      const marketingPipelineGenerated = sqlsGenerated * marketing.avgSqlDealSize;
+      const marketingSourcedArrPotential = marketingPipelineGenerated * winRate;
+      const pipelinePerSpendDollar = mktDemandBudget > 0 ? marketingPipelineGenerated / mktDemandBudget : 0;
+
+      // 3. PARTNERS
+      const partnerPayroll = partners.headcount * partners.avgLoadedCost;
+      const partnerRampWeight = Math.max(0.25, 1 - partners.partnerRampQuarters / 6);
+      const effectivePartners = partners.activePartners + partners.newPartnersPlanned * partnerRampWeight;
+      const totalPartnerDeals = effectivePartners * partners.dealsPerPartnerYear;
+      const totalPartnerGrossArr = totalPartnerDeals * partners.avgAcv;
+      const resellShare = partners.resellSharePct / 100;
+      const coSellShare = 1 - resellShare;
+
+      const partnerResellGrossArr = totalPartnerGrossArr * resellShare;
+      const partnerCommissionCost = partnerResellGrossArr * (partners.partnerCommissionPct / 100);
+      const partnerResellNetArr = partnerResellGrossArr - partnerCommissionCost;
+
+      const partnerWinRate = Math.max(0.08, partners.winRatePct / 100);
+      const partnerCoSellArrPotential = totalPartnerGrossArr * coSellShare;
+      const partnerCoSellPipeline = partnerCoSellArrPotential / partnerWinRate;
+      const partnerBudget = partnerPayroll + partners.mdfBudget + partnerCommissionCost * 0.5;
+
+      // 4. SELF-SERVE / SMB
+      const selfServePayroll = selfServe.headcount * selfServe.avgLoadedCost;
+      const selfServeBudget = selfServePayroll + selfServe.programBudget;
+      const mktPlgLift = 1 + Math.min(0.35, Math.max(-0.15, (mktPlgBudget - 450000) / 2000000));
+      const qGrowth = 1 + selfServe.qoqOrganicGrowthPct / 100;
+
+      let annualSignups = 0;
+      const qSelfServeSignups = [];
+      for (let q = 0; q < 4; q++) {
+        const qS = selfServe.monthlySignups * 3 * Math.pow(qGrowth, q) * mktPlgLift;
+        qSelfServeSignups.push(qS);
+        annualSignups += qS;
+      }
+
+      const activatedUsers = annualSignups * (selfServe.activationRatePct / 100);
+      const paidSelfServeAccounts = activatedUsers * (selfServe.paidConversionPct / 100);
+      const selfServeGrossNewArr = paidSelfServeAccounts * selfServe.annualArpa;
+
+      const smbStartingArr = leadership.beginningArr * 0.16;
+      const annualSmbChurnRate = 1 - Math.pow(1 - selfServe.monthlyChurnPct / 100, 12);
+      const selfServeChurnArr = smbStartingArr * annualSmbChurnRate * 0.55;
+      const selfServeNetNewArr = Math.max(0, selfServeGrossNewArr - selfServeChurnArr);
+
+      const pqlCount = activatedUsers * (selfServe.pqlHandoffRatePct / 100);
+      const pqlPipelineGenerated = pqlCount * selfServe.pqlAvgDealSize * 0.28;
+
+      // INTERLOCK #1: PIPELINE COVERAGE
+      const totalPipelineSupply = salesOutboundPipeline + marketingPipelineGenerated + partnerCoSellPipeline + pqlPipelineGenerated;
+      const pipelineCoverageRatio = salesCapacityBookings > 0 ? totalPipelineSupply / salesCapacityBookings : 0;
+      const pipelineGap = totalPipelineSupply - salesPipelineNeeded;
+      const pipelineFulfillmentPct = salesPipelineNeeded > 0 ? Math.min(1.15, totalPipelineSupply / salesPipelineNeeded) : 1;
+
+      const effectiveSalesArr = pipelineFulfillmentPct < 1
+        ? salesCapacityBookings * (0.35 + 0.65 * pipelineFulfillmentPct)
+        : salesCapacityBookings;
+      const pipelineConstrainedArrLoss = Math.max(0, salesCapacityBookings - effectiveSalesArr);
+
+      // 5. EXPANSION / CS
+      const expansionHeadcount = expansion.csmHeadcount + expansion.amHeadcount;
+      const expansionPayroll = expansion.csmHeadcount * expansion.csmLoadedCost + expansion.amHeadcount * expansion.amLoadedCost;
+      const expansionBudget = expansionPayroll + expansion.programBudget;
+
+      const rawGrossChurnArr = leadership.beginningArr * ((100 - expansion.grrPct) / 100);
+      const rawGrossExpansionArr = leadership.beginningArr * (expansion.grossExpansionPct / 100);
+      const rawNetExpansionArr = rawGrossExpansionArr - rawGrossChurnArr;
+
+      const preliminaryEndingArr = leadership.beginningArr + effectiveSalesArr + partnerResellNetArr + selfServeNetNewArr + rawNetExpansionArr;
+      const csmTotalCapacityArr = expansion.csmHeadcount * expansion.maxArrPerCsm;
+      const csmUtilizationPct = csmTotalCapacityArr > 0 ? (preliminaryEndingArr / csmTotalCapacityArr) * 100 : 200;
+
+      // INTERLOCK #2: CSM BOOK-OF-BUSINESS OVERLOAD
+      const overloadExcessPct = Math.max(0, csmUtilizationPct - 105);
+      const csmChurnPenaltyArr = overloadExcessPct > 0
+        ? leadership.beginningArr * Math.min(0.05, (overloadExcessPct / 100) * 0.08)
+        : 0;
+
+      const effectiveGrossChurnArr = rawGrossChurnArr + csmChurnPenaltyArr;
+      const effectiveGrossExpansionArr = rawGrossExpansionArr;
+      const effectiveNetExpansionArr = effectiveGrossExpansionArr - effectiveGrossChurnArr;
+      const effectiveGrrPct = leadership.beginningArr > 0 ? ((leadership.beginningArr - effectiveGrossChurnArr) / leadership.beginningArr) * 100 : 0;
+      const effectiveNrrPct = leadership.beginningArr > 0 ? ((leadership.beginningArr + effectiveNetExpansionArr) / leadership.beginningArr) * 100 : 0;
+
+      const recommendedExtraCsms = csmUtilizationPct > 100
+        ? Math.ceil((preliminaryEndingArr - csmTotalCapacityArr) / Math.max(500000, expansion.maxArrPerCsm))
+        : 0;
+
+      // TOTALS
+      const totalBottomUpNetNewArr = effectiveSalesArr + partnerResellNetArr + selfServeNetNewArr + effectiveNetExpansionArr;
+      const projectedEndingArr = leadership.beginningArr + totalBottomUpNetNewArr;
+      const targetEndingArr = leadership.beginningArr + leadership.targetNetNewArr;
+      const arrGap = totalBottomUpNetNewArr - leadership.targetNetNewArr;
+
+      const totalBudgetAsk = salesBudget + marketingBudget + partnerBudget + selfServeBudget + expansionBudget;
+      const budgetVariance = leadership.budgetCap - totalBudgetAsk;
+      const totalHeadcountAsk = salesTotalHC + marketing.headcount + partners.headcount + selfServe.headcount + expansionHeadcount;
+      const headcountVariance = leadership.headcountCap - totalHeadcountAsk;
+
+      const grossNewArr = effectiveSalesArr + partnerResellNetArr + selfServeGrossNewArr + effectiveGrossExpansionArr;
+      const magicNumber = totalBudgetAsk > 0 ? totalBottomUpNetNewArr / totalBudgetAsk : 0;
+      const grossMargin = leadership.grossMarginPct / 100;
+      const cacRatio = grossNewArr > 0 ? totalBudgetAsk / grossNewArr : 0;
+      const cacPaybackMonths = grossMargin > 0 ? (cacRatio / grossMargin) * 12 : 0;
+      const impliedGrowthPct = leadership.beginningArr > 0 ? (totalBottomUpNetNewArr / leadership.beginningArr) * 100 : 0;
+
+      // ATTRIBUTION (Strictly sums to 100% of totalBottomUpNetNewArr)
+      const mktPipeShare = totalPipelineSupply > 0 ? marketingPipelineGenerated / totalPipelineSupply : 0;
+      const partnerPipeShare = totalPipelineSupply > 0 ? partnerCoSellPipeline / totalPipelineSupply : 0;
+      const pqlPipeShare = totalPipelineSupply > 0 ? pqlPipelineGenerated / totalPipelineSupply : 0;
+      const salesPipeShare = totalPipelineSupply > 0 ? salesOutboundPipeline / totalPipelineSupply : 0;
+
+      const salesClosedFromMkt = effectiveSalesArr * mktPipeShare;
+      const salesClosedFromPartner = effectiveSalesArr * partnerPipeShare;
+      const salesClosedFromPql = effectiveSalesArr * pqlPipeShare;
+      const salesClosedFromOutbound = effectiveSalesArr * salesPipeShare;
+
+      let attributedArr;
+      if (leadership.attributionModel === 'first_touch') {
+        attributedArr = {
+          sales: salesClosedFromOutbound,
+          marketing: salesClosedFromMkt,
+          partners: partnerResellNetArr + salesClosedFromPartner,
+          selfServe: selfServeNetNewArr + salesClosedFromPql,
+          expansion: effectiveNetExpansionArr
+        };
+      } else if (leadership.attributionModel === 'w_shaped') {
+        const amShift = effectiveGrossExpansionArr * ((100 - expansion.csExpansionOwnershipPct) / 100) * 0.35;
+        attributedArr = {
+          sales: salesClosedFromOutbound + salesClosedFromMkt * 0.45 + salesClosedFromPartner * 0.4 + salesClosedFromPql * 0.45 + amShift,
+          marketing: salesClosedFromMkt * 0.55 + selfServeNetNewArr * 0.15,
+          partners: partnerResellNetArr + salesClosedFromPartner * 0.6,
+          selfServe: selfServeNetNewArr * 0.85 + salesClosedFromPql * 0.55,
+          expansion: effectiveNetExpansionArr - amShift
+        };
+      } else {
+        const sw = leadership.sharedWeights;
+        const mktW = sw.marketing / (sw.marketing + sw.sales || 1);
+        const partnerW = sw.partners / (sw.partners + sw.sales || 1);
+        attributedArr = {
+          sales: salesClosedFromOutbound + salesClosedFromMkt * (1 - mktW) + salesClosedFromPartner * (1 - partnerW) + salesClosedFromPql * 0.55,
+          marketing: salesClosedFromMkt * mktW,
+          partners: partnerResellNetArr + salesClosedFromPartner * partnerW,
+          selfServe: selfServeNetNewArr + salesClosedFromPql * 0.45,
+          expansion: effectiveNetExpansionArr
+        };
+      }
+
+      // QUARTERLY PACING
+      const salesQProfile = [qWeights[0] * 0.86, qWeights[1] * 0.96, qWeights[2] * 1.05, qWeights[3] * 1.13];
+      const salesQSum = salesQProfile.reduce((a, b) => a + b, 0);
+      const salesQNorm = salesQProfile.map((v) => v / salesQSum);
+      const partnerQProfile = [0.18, 0.23, 0.27, 0.32];
+      const ssTotalS = qSelfServeSignups.reduce((a, b) => a + b, 0) || 1;
+      const ssQNorm = qSelfServeSignups.map((v) => v / ssTotalS);
+
+      const quarters = [0, 1, 2, 3].map((idx) => {
+        const qSales = effectiveSalesArr * salesQNorm[idx];
+        const qPartner = partnerResellNetArr * partnerQProfile[idx];
+        const qSelfServe = selfServeNetNewArr * ssQNorm[idx];
+        const qExpansion = effectiveNetExpansionArr * qWeights[idx];
+        const qTotal = qSales + qPartner + qSelfServe + qExpansion;
+        const targetArr = leadership.targetNetNewArr * qWeights[idx];
+        const qBudgetFactor = 0.22 + idx * 0.02;
+        return {
+          idx,
+          label: `Q${idx + 1}`,
+          seasonalityPct: seasonality[idx],
+          targetArr,
+          salesArr: qSales,
+          partnerArr: qPartner,
+          selfServeArr: qSelfServe,
+          expansionArr: qExpansion,
+          totalArr: qTotal,
+          gap: qTotal - targetArr,
+          budgetCap: leadership.budgetCap * qBudgetFactor,
+          budgetAsk: totalBudgetAsk * qBudgetFactor,
+          pipelineNeeded: salesPipelineNeeded * salesQNorm[idx],
+          pipelineSupplied: totalPipelineSupply * [0.23, 0.25, 0.26, 0.26][idx]
+        };
+      });
+
+      const functions = [
+        {
+          id: 'sales',
+          name: 'Direct Sales',
+          shortName: 'Sales',
+          colorVar: '--chart-1',
+          role: 'New Logo Closing & Outbound',
+          primaryArr: effectiveSalesArr,
+          attributedArr: attributedArr.sales,
+          pipelineContribution: salesOutboundPipeline,
+          budget: salesBudget,
+          headcount: salesTotalHC,
+          efficiencyLabel: `$${Math.round(effectiveSalesArr / Math.max(1, effectiveAEs) / 1000)}K / eff. AE`,
+          status: pipelineGap < -salesPipelineNeeded * 0.06 ? 'err' : pipelineFulfillmentPct >= 0.98 ? 'ok' : 'warn',
+          statusText: pipelineGap < -salesPipelineNeeded * 0.06 ? 'Pipeline-Starved' : pipelineFulfillmentPct >= 0.98 ? 'On Track' : 'Tight Coverage'
+        },
+        {
+          id: 'marketing',
+          name: 'Marketing',
+          shortName: 'Marketing',
+          colorVar: '--chart-2',
+          role: 'Demand Gen, ABM & PLG Lift',
+          primaryArr: 0,
+          attributedArr: attributedArr.marketing,
+          pipelineContribution: marketingPipelineGenerated,
+          budget: marketingBudget,
+          headcount: marketing.headcount,
+          efficiencyLabel: `${pipelinePerSpendDollar.toFixed(1)}x Pipe/Spend`,
+          status: pipelinePerSpendDollar >= 7.0 ? 'ok' : pipelinePerSpendDollar >= 5.0 ? 'warn' : 'err',
+          statusText: pipelinePerSpendDollar >= 7.0 ? 'High Leverage' : pipelinePerSpendDollar >= 5.0 ? 'Moderate Yield' : 'Low Pipe Yield'
+        },
+        {
+          id: 'partners',
+          name: 'Partners / Resellers',
+          shortName: 'Partners',
+          colorVar: '--chart-3',
+          role: 'Channel Resell & Co-Sell',
+          primaryArr: partnerResellNetArr,
+          attributedArr: attributedArr.partners,
+          pipelineContribution: partnerCoSellPipeline,
+          budget: partnerBudget,
+          headcount: partners.headcount,
+          efficiencyLabel: `$${Math.round((totalPartnerGrossArr / Math.max(1, effectivePartners)) / 1000)}K / partner`,
+          status: partnerBudget / Math.max(1, attributedArr.partners) < 0.72 ? 'ok' : 'warn',
+          statusText: partnerBudget / Math.max(1, attributedArr.partners) < 0.72 ? 'Capital Efficient' : 'Ramping'
+        },
+        {
+          id: 'selfServe',
+          name: 'Self-Serve (SMB)',
+          shortName: 'Self-Serve',
+          colorVar: '--chart-4',
+          role: 'PLG Funnel & PQL Generation',
+          primaryArr: selfServeNetNewArr,
+          attributedArr: attributedArr.selfServe,
+          pipelineContribution: pqlPipelineGenerated,
+          budget: selfServeBudget,
+          headcount: selfServe.headcount,
+          efficiencyLabel: `${((selfServeBudget / Math.max(1, selfServeGrossNewArr)) / grossMargin * 12).toFixed(1)} mo payback`,
+          status: selfServe.monthlyChurnPct <= 2.3 ? 'ok' : 'warn',
+          statusText: selfServe.monthlyChurnPct <= 2.3 ? 'Scalable PLG' : 'Churn Watch'
+        },
+        {
+          id: 'expansion',
+          name: 'Expansion (CS)',
+          shortName: 'Expansion',
+          colorVar: '--chart-5',
+          role: 'Renewals, GRR & Upsell',
+          primaryArr: effectiveNetExpansionArr,
+          attributedArr: attributedArr.expansion,
+          pipelineContribution: 0,
+          budget: expansionBudget,
+          headcount: expansionHeadcount,
+          efficiencyLabel: `${effectiveNrrPct.toFixed(1)}% NRR`,
+          status: csmUtilizationPct > 108 ? 'err' : csmUtilizationPct > 98 ? 'warn' : 'ok',
+          statusText: csmUtilizationPct > 108 ? 'CSM Overloaded' : csmUtilizationPct > 98 ? 'Near Capacity' : 'Healthy Book'
+        }
+      ];
+
+      const tradeoffs = buildTradeoffs(plan, {
+        arrGap,
+        budgetVariance,
+        headcountVariance,
+        pipelineGap,
+        pipelineConstrainedArrLoss,
+        csmUtilizationPct,
+        csmChurnPenaltyArr,
+        recommendedExtraCsms,
+        cacPaybackMonths
+      });
+
+      const alertCount =
+        (pipelineGap < -salesPipelineNeeded * 0.05 ? 1 : 0) +
+        (csmUtilizationPct > 105 ? 1 : 0) +
+        (budgetVariance < -100000 ? 1 : 0) +
+        (arrGap < -250000 ? 1 : 0);
+
+      return {
+        summary: {
+          beginningArr: leadership.beginningArr,
+          targetNetNewArr: leadership.targetNetNewArr,
+          targetEndingArr,
+          bottomUpNetNewArr: totalBottomUpNetNewArr,
+          projectedEndingArr,
+          arrGap,
+          budgetCap: leadership.budgetCap,
+          totalBudgetAsk,
+          budgetVariance,
+          headcountCap: leadership.headcountCap,
+          totalHeadcountAsk,
+          headcountVariance,
+          magicNumber,
+          cacPaybackMonths,
+          impliedGrowthPct,
+          effectiveGrrPct,
+          effectiveNrrPct,
+          grossNewArr,
+          grossChurnArr: effectiveGrossChurnArr,
+          grossExpansionArr: effectiveGrossExpansionArr,
+          alertCount
+        },
+        details: {
+          sales: {
+            effectiveAEs, totalAEsEnd, sdrCount, seCount, totalHC: salesTotalHC,
+            payroll: salesPayroll, budget: salesBudget, quotaCapacity: salesQuotaCapacity,
+            capacityBookings: salesCapacityBookings, effectiveArr: effectiveSalesArr,
+            pipelineConstrainedArrLoss, pipelineNeeded: salesPipelineNeeded, outboundPipeline: salesOutboundPipeline
+          },
+          marketing: {
+            payroll: marketingPayroll, budget: marketingBudget, demandBudget: mktDemandBudget,
+            plgBudget: mktPlgBudget, mqlsGenerated, sqlsGenerated, pipelineGenerated: marketingPipelineGenerated,
+            sourcedArrPotential: marketingSourcedArrPotential, pipelinePerSpendDollar, qualityBoost
+          },
+          partners: {
+            payroll: partnerPayroll, budget: partnerBudget, effectivePartners, totalPartnerDeals,
+            grossArr: totalPartnerGrossArr, resellNetArr: partnerResellNetArr,
+            commissionCost: partnerCommissionCost, coSellPipeline: partnerCoSellPipeline, coSellArrPotential: partnerCoSellArrPotential
+          },
+          selfServe: {
+            payroll: selfServePayroll, budget: selfServeBudget, annualSignups, activatedUsers,
+            paidAccounts: paidSelfServeAccounts, grossNewArr: selfServeGrossNewArr, churnArr: selfServeChurnArr,
+            netNewArr: selfServeNetNewArr, pqlCount, pqlPipelineGenerated, mktPlgLift
+          },
+          expansion: {
+            totalHC: expansionHeadcount, payroll: expansionPayroll, budget: expansionBudget,
+            csmTotalCapacityArr, csmUtilizationPct, csmChurnPenaltyArr, recommendedExtraCsms,
+            rawGrossChurnArr, grossChurnArr: effectiveGrossChurnArr, grossExpansionArr: effectiveGrossExpansionArr,
+            netExpansionArr: effectiveNetExpansionArr, effectiveGrrPct, effectiveNrrPct
+          }
+        },
+        interlocks: {
+          pipeline: {
+            needed: salesPipelineNeeded,
+            supplied: totalPipelineSupply,
+            gap: pipelineGap,
+            coverageRatio: pipelineCoverageRatio,
+            fulfillmentPct: pipelineFulfillmentPct * 100,
+            arrAtRisk: pipelineConstrainedArrLoss,
+            sources: {
+              salesOutbound: salesOutboundPipeline,
+              marketing: marketingPipelineGenerated,
+              partnerCoSell: partnerCoSellPipeline,
+              selfServePql: pqlPipelineGenerated
+            }
+          },
+          csmCapacity: {
+            endingArr: preliminaryEndingArr,
+            capacityArr: csmTotalCapacityArr,
+            utilizationPct: csmUtilizationPct,
+            churnAtRisk: csmChurnPenaltyArr,
+            recommendedExtraCsms
+          },
+          envelope: {
+            budgetUsedPct: (totalBudgetAsk / Math.max(1, leadership.budgetCap)) * 100,
+            headcountUsedPct: (totalHeadcountAsk / Math.max(1, leadership.headcountCap)) * 100
+          }
+        },
+        attributedArr,
+        functions,
+        quarters,
+        tradeoffs
+      };
+    }
+
+    function buildTradeoffs(plan, m) {
+      const cards = [];
+      if (m.pipelineGap < -500000) {
+        const yieldPerDollar = Math.max(4, (plan.marketing.avgSqlDealSize * (plan.marketing.mqlToSqlPct / 100)) / Math.max(25, plan.marketing.costPerMql));
+        const spendDelta = Math.max(150000, Math.round(Math.min(1200000, Math.abs(m.pipelineGap) / yieldPerDollar) / 50000) * 50000);
+        cards.push({
+          id: 'fix_pipeline_gap',
+          severity: 'err',
+          category: 'Pipeline Interlock',
+          title: 'Unlock Pipeline-Starved Sales Capacity',
+          rationale: `Direct Sales is leaving ${fmtMoney(m.pipelineConstrainedArrLoss)} of quota capacity unbooked due to a ${fmtMoney(Math.abs(m.pipelineGap))} pipeline deficit.`,
+          actionLabel: `Add ${fmtMoney(spendDelta)} Demand Gen & +3% Outbound`,
+          apply: (draft) => {
+            draft.marketing.programBudget += spendDelta;
+            draft.sales.outboundSelfSourcePct = Math.min(50, draft.sales.outboundSelfSourcePct + 3);
+          }
+        });
+      }
+
+      if (m.csmUtilizationPct > 105 && m.recommendedExtraCsms > 0) {
+        const addCsms = Math.min(4, m.recommendedExtraCsms);
+        const cost = addCsms * plan.expansion.csmLoadedCost;
+        cards.push({
+          id: 'fix_csm_overload',
+          severity: 'err',
+          category: 'Retention Interlock',
+          title: `Relieve CSM Book Overload (${Math.round(m.csmUtilizationPct)}%)`,
+          rationale: `Ending ARR exceeds CSM capacity limits, creating ${fmtMoney(m.csmChurnPenaltyArr)} in modeled churn exposure.`,
+          actionLabel: `Add ${addCsms} CSM${addCsms > 1 ? 's' : ''} (${fmtMoney(cost)})`,
+          apply: (draft) => {
+            draft.expansion.csmHeadcount += addCsms;
+          }
+        });
+      }
+
+      if (m.budgetVariance < -100000) {
+        cards.push({
+          id: 'trim_budget_overrun',
+          severity: 'err',
+          category: 'Budget Envelope',
+          title: `Rebalance ${fmtMoney(Math.abs(m.budgetVariance))} Budget Overrun`,
+          rationale: `Combined team asks exceed Leadership's ${fmtMoney(plan.leadership.budgetCap)} cap. Reallocate from high-CAC AEs/Paid Media to Partner leverage.`,
+          actionLabel: 'Trim 2 AE Hires & 10% Demand Spend, +4 Partners',
+          apply: (draft) => {
+            draft.sales.plannedNewAEs = Math.max(0, draft.sales.plannedNewAEs - 2);
+            draft.marketing.programBudget = Math.round((draft.marketing.programBudget * 0.9) / 25000) * 25000;
+            draft.partners.newPartnersPlanned += 4;
+          }
+        });
+      }
+
+      if (m.arrGap < -250000) {
+        const gap = Math.abs(m.arrGap);
+        if (plan.leadership.allocationStrategy === 'plg') {
+          cards.push({
+            id: 'close_gap_plg',
+            severity: 'warn',
+            category: 'ARR Shortfall',
+            title: `Close ${fmtMoney(gap)} Gap via PLG & Expansion`,
+            rationale: 'PLG-First strategy favors activation conversion and net expansion over adding Enterprise AE payroll.',
+            actionLabel: '+1.0% Paid Conv, +1.5% Upsell, +$150K PLG',
+            apply: (draft) => {
+              draft.selfServe.paidConversionPct = Number((draft.selfServe.paidConversionPct + 1.0).toFixed(1));
+              draft.expansion.grossExpansionPct = Number((draft.expansion.grossExpansionPct + 1.5).toFixed(1));
+              draft.selfServe.programBudget += 150000;
+            }
+          });
+        } else if (plan.leadership.allocationStrategy === 'partner') {
+          cards.push({
+            id: 'close_gap_partner',
+            severity: 'warn',
+            category: 'ARR Shortfall',
+            title: `Close ${fmtMoney(gap)} Gap via Partner Channel`,
+            rationale: 'Partner-Leveraged strategy scales both direct resell ARR and co-sell pipeline without proportional AE headcount.',
+            actionLabel: '+8 New Partners, +1 PAM, +$125K MDF',
+            apply: (draft) => {
+              draft.partners.newPartnersPlanned += 8;
+              draft.partners.headcount += 1;
+              draft.partners.mdfBudget += 125000;
+            }
+          });
+        } else {
+          const addAEs = Math.max(1, Math.min(3, Math.round(gap / (plan.sales.aeAnnualQuota * 0.55))));
+          cards.push({
+            id: 'close_gap_balanced',
+            severity: 'warn',
+            category: 'ARR Shortfall',
+            title: `Close ${fmtMoney(gap)} Gap Across Sales & CS`,
+            rationale: 'Coordinated lift across AE capacity, Marketing pipeline supply, and Expansion upsell preserves target payback.',
+            actionLabel: `+${addAEs} AE${addAEs > 1 ? 's' : ''}, +$200K Demand Gen, +1.5% Expansion`,
+            apply: (draft) => {
+              draft.sales.plannedNewAEs += addAEs;
+              draft.marketing.programBudget += 200000;
+              draft.expansion.grossExpansionPct = Number((draft.expansion.grossExpansionPct + 1.5).toFixed(1));
+            }
+          });
+        }
+      }
+
+      if (m.cacPaybackMonths > plan.leadership.maxCacPaybackMonths) {
+        cards.push({
+          id: 'improve_payback',
+          severity: 'warn',
+          category: 'Efficiency Guardrail',
+          title: `Lower CAC Payback Below ${plan.leadership.maxCacPaybackMonths} Mo`,
+          rationale: `Blended payback (${m.cacPaybackMonths.toFixed(1)} mo) exceeds guardrail. Shift Marketing mix from Paid to Content/ABM and boost PQL handoff.`,
+          actionLabel: 'Shift 10% Paid → Content/ABM & +0.8% PQL',
+          apply: (draft) => {
+            draft.marketing.channelMix.paidDigital = Math.max(12, draft.marketing.channelMix.paidDigital - 10);
+            draft.marketing.channelMix.contentSeo += 5;
+            draft.marketing.channelMix.abm += 5;
+            draft.marketing.costPerMql = Math.max(180, Math.round(draft.marketing.costPerMql * 0.92));
+            draft.selfServe.pqlHandoffRatePct = Number((draft.selfServe.pqlHandoffRatePct + 0.8).toFixed(1));
+          }
+        });
+      }
+
+      if (cards.length === 0) {
+        cards.push({
+          id: 'healthy_buffer',
+          severity: 'ok',
+          category: 'Plan Aligned',
+          title: 'Targets, Guardrails & Interlocks Aligned',
+          rationale: 'All five GTM functions reconcile to Leadership targets within budget and headcount caps with zero active interlock bottlenecks.',
+          actionLabel: 'Add +$150K Q4 Pipeline Cushion',
+          apply: (draft) => {
+            draft.marketing.programBudget += 150000;
+          }
+        });
+      }
+      return cards;
+    }
+
+    function autoOrchestratePlan(inputPlan) {
+      const draft = JSON.parse(JSON.stringify(inputPlan));
+      const strategy = draft.leadership.allocationStrategy;
+      for (let pass = 0; pass < 12; pass++) {
+        const res = evaluatePlan(draft);
+        const { arrGap, budgetVariance, headcountVariance } = res.summary;
+        const { pipeline, csmCapacity } = res.interlocks;
+        let changed = false;
+
+        if (csmCapacity.utilizationPct > 103 && headcountVariance > 0 && budgetVariance > draft.expansion.csmLoadedCost) {
+          draft.expansion.csmHeadcount += 1;
+          changed = true;
+        }
+        if (pipeline.gap < -400000 && budgetVariance > 150000) {
+          const addMkt = Math.min(Math.max(150000, budgetVariance * 0.35), 400000);
+          draft.marketing.programBudget += Math.round(addMkt / 50000) * 50000;
+          changed = true;
+        }
+        if (arrGap < -250000) {
+          if (strategy === 'plg' && budgetVariance > 100000) {
+            draft.selfServe.programBudget += 100000;
+            draft.selfServe.paidConversionPct = Math.min(14, Number((draft.selfServe.paidConversionPct + 0.4).toFixed(1)));
+            draft.expansion.grossExpansionPct = Math.min(35, Number((draft.expansion.grossExpansionPct + 0.6).toFixed(1)));
+            changed = true;
+          } else if (strategy === 'partner' && budgetVariance > 150000) {
+            draft.partners.newPartnersPlanned += 3;
+            draft.partners.mdfBudget += 75000;
+            if (headcountVariance > 0) draft.partners.headcount += 1;
+            changed = true;
+          } else if (headcountVariance >= 2 && budgetVariance >= 350000) {
+            draft.sales.plannedNewAEs += 1;
+            draft.marketing.programBudget += 125000;
+            changed = true;
+          } else if (budgetVariance > 100000) {
+            draft.partners.newPartnersPlanned += 2;
+            draft.expansion.grossExpansionPct = Math.min(35, Number((draft.expansion.grossExpansionPct + 0.5).toFixed(1)));
+            changed = true;
+          }
+        }
+        if (budgetVariance < -150000 || headcountVariance < 0) {
+          if (draft.sales.plannedNewAEs > 1 && (headcountVariance < 0 || budgetVariance < -300000)) {
+            draft.sales.plannedNewAEs -= 1;
+            changed = true;
+          } else if (draft.marketing.programBudget > 600000 && budgetVariance < -150000) {
+            draft.marketing.programBudget -= 150000;
+            changed = true;
+          } else if (draft.marketing.headcount > 5 && headcountVariance < 0) {
+            draft.marketing.headcount -= 1;
+            changed = true;
+          }
+        }
+        if (!changed) break;
+      }
+      return draft;
+    }
+
+    // =========================================================================
+    // 2. FORMATTERS & STATE
+    // =========================================================================
+    function fmtMoney(val, signed = false) {
+      const abs = Math.abs(val);
+      const sign = val < 0 ? '-' : (signed && val > 0 ? '+' : '');
+      if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
+      if (abs >= 1e3) return `${sign}$${Math.round(abs / 1e3)}K`;
+      return `${sign}$${Math.round(abs)}`;
+    }
+    function fmtMoneyCompact(val) {
+      const abs = Math.abs(val);
+      const sign = val < 0 ? '-' : '';
+      if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(1)}M`;
+      if (abs >= 1e3) return `${sign}$${Math.round(abs / 1e3)}K`;
+      return `${sign}$${Math.round(abs)}`;
+    }
+    function fmtInt(val) {
+      return Math.round(val).toLocaleString('en-US');
+    }
+    function fmtPct(val, digits = 1) {
+      return `${Number(val).toFixed(digits)}%`;
+    }
+
+    const state = {
+      scenarioId: 'base',
+      activeView: 'dashboard', // dashboard | leadership | sales | marketing | partners | selfServe | expansion | raci
+      horizon: 'annual', // 'annual' | '0' | '1' | '2' | '3'
+      plan: JSON.parse(JSON.stringify(SCENARIOS.base)),
+      raci: JSON.parse(JSON.stringify(DEFAULT_RACI))
+    };
+
+    const VIEW_META = {
+      dashboard: { title: 'Allocation & Reconciliation Dashboard', subtitle: 'Holistic target distribution, cross-functional interlocks, and trade-offs' },
+      leadership: { title: 'Leadership Input Module', subtitle: 'Top-down ARR targets, resource caps, seasonality, and attribution rules' },
+      sales: { title: 'Sales Input Module (Direct New Logo)', subtitle: 'AE capacity, hiring ramp, quota attainment, and pipeline demand' },
+      marketing: { title: 'Marketing Input Module', subtitle: 'Demand gen funnel, channel mix, pipeline yield, and PLG budget share' },
+      partners: { title: 'Partners & Resellers Input Module', subtitle: 'Partner recruitment, resell vs. co-sell motion, and channel economics' },
+      selfServe: { title: 'Self-Serve (SMB / PLG) Input Module', subtitle: 'Organic funnel velocity, activation-to-paid conversion, and PQL handoff' },
+      expansion: { title: 'Expansion & Customer Success Module', subtitle: 'Renewal defense (GRR), net expansion (NRR), and CSM book-of-business capacity' },
+      raci: { title: 'Accountability & RACI Matrix', subtitle: 'Cross-functional ownership, handoff SLAs, and attribution governance' }
+    };
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-enter pointer-events-auto rounded-lg bg-[var(--card)] border border-[var(--border)] px-3.5 py-2.5 text-xs font-medium text-[var(--foreground)] shadow-lg flex items-center gap-2';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-[var(--success)] shrink-0"></span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 3. PERSISTENT CHROME RENDERING (Navigation + Top Reconciliation Strip)
+    // =========================================================================
+    function renderNavigation(evalRes) {
+      const statusDot = (status) => {
+        const color = status === 'ok' ? 'var(--success)' : status === 'warn' ? 'var(--warning)' : 'var(--error)';
+        return `<span class="w-2 h-2 rounded-full shrink-0" style="background:${color};"></span>`;
+      };
+      const fnMap = Object.fromEntries(evalRes.functions.map((f) => [f.id, f]));
+
+      const navSections = [
+        {
+          label: 'Orchestration',
+          items: [
+            {
+              id: 'dashboard',
+              label: 'Allocation Dashboard',
+              badge: evalRes.summary.alertCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-xs font-semibold soft-badge-warn">${evalRes.summary.alertCount}</span>` : `<span class="w-2 h-2 rounded-full" style="background:var(--success);"></span>`
+            }
+          ]
+        },
+        {
+          label: 'Top-Down',
+          items: [
+            {
+              id: 'leadership',
+              label: 'Leadership Targets',
+              badge: `<span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${fmtMoneyCompact(state.plan.leadership.targetNetNewArr)}</span>`
+            }
+          ]
+        },
+        {
+          label: 'GTM Functions',
+          items: [
+            { id: 'sales', label: 'Sales (Direct)', badge: `<span class="flex items-center gap-1.5 text-xs tabular-nums text-[var(--muted-foreground)]">${fmtMoneyCompact(fnMap.sales.primaryArr)}${statusDot(fnMap.sales.status)}</span>` },
+            { id: 'marketing', label: 'Marketing', badge: `<span class="flex items-center gap-1.5 text-xs tabular-nums text-[var(--muted-foreground)]">${fmtMoneyCompact(fnMap.marketing.pipelineContribution)} pipe${statusDot(fnMap.marketing.status)}</span>` },
+            { id: 'partners', label: 'Partners / Resellers', badge: `<span class="flex items-center gap-1.5 text-xs tabular-nums text-[var(--muted-foreground)]">${fmtMoneyCompact(fnMap.partners.attributedArr)}${statusDot(fnMap.partners.status)}</span>` },
+            { id: 'selfServe', label: 'Self-Serve (SMB)', badge: `<span class="flex items-center gap-1.5 text-xs tabular-nums text-[var(--muted-foreground)]">${fmtMoneyCompact(fnMap.selfServe.primaryArr)}${statusDot(fnMap.selfServe.status)}</span>` },
+            { id: 'expansion', label: 'Expansion (CS)', badge: `<span class="flex items-center gap-1.5 text-xs tabular-nums text-[var(--muted-foreground)]">${evalRes.summary.effectiveNrrPct.toFixed(0)}% NRR${statusDot(fnMap.expansion.status)}</span>` }
+          ]
+        },
+        {
+          label: 'Governance',
+          items: [
+            { id: 'raci', label: 'Accountability & RACI', badge: '' }
+          ]
+        }
+      ];
+
+      const desktopNav = document.getElementById('desktop-nav');
+      desktopNav.innerHTML = navSections.map((sec) => `
+        <div class="space-y-1">
+          <div class="px-2 text-xs font-medium text-[var(--muted-foreground)]">${sec.label}</div>
+          <div class="space-y-0.5">
+            ${sec.items.map((item) => `
+              <button type="button" data-nav="${item.id}" data-active="${state.activeView === item.id}" class="nav-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] cursor-pointer text-left">
+                <span class="truncate">${item.label}</span>
+                ${item.badge}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const mobileItems = navSections.flatMap((s) => s.items);
+      const mobileNav = document.getElementById('mobile-nav');
+      mobileNav.innerHTML = mobileItems.map((item) => `
+        <button type="button" data-nav="${item.id}" data-active="${state.activeView === item.id}" class="pill-btn px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] cursor-pointer shrink-0">
+          ${item.label}
+        </button>
+      `).join('');
+
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeView = btn.dataset.nav;
+          renderAll();
+        });
+      });
+    }
+
+    function renderHealthStrip(evalRes) {
+      const s = evalRes.summary;
+      const isQuarter = state.horizon !== 'annual';
+      const qData = isQuarter ? evalRes.quarters[Number(state.horizon)] : null;
+
+      const arrActual = isQuarter ? qData.totalArr : s.bottomUpNetNewArr;
+      const arrTarget = isQuarter ? qData.targetArr : s.targetNetNewArr;
+      const arrGap = arrActual - arrTarget;
+
+      const budgetActual = isQuarter ? qData.budgetAsk : s.totalBudgetAsk;
+      const budgetCap = isQuarter ? qData.budgetCap : s.budgetCap;
+      const budgetVar = budgetCap - budgetActual;
+
+      const arrStatus = arrGap >= -arrTarget * 0.015 ? 'ok' : arrGap >= -arrTarget * 0.08 ? 'warn' : 'err';
+      const budStatus = budgetVar >= 0 ? 'ok' : budgetVar >= -budgetCap * 0.04 ? 'warn' : 'err';
+      const hcStatus = s.headcountVariance >= 0 ? 'ok' : 'err';
+      const effStatus = s.cacPaybackMonths <= state.plan.leadership.maxCacPaybackMonths && s.magicNumber >= state.plan.leadership.minMagicNumber ? 'ok' : 'warn';
+
+      document.getElementById('page-title').textContent = VIEW_META[state.activeView].title;
+      document.getElementById('page-badge').textContent = isQuarter ? `${state.plan.leadership.fiscalYear} · ${qData.label}` : `${state.plan.leadership.fiscalYear} Annual`;
+
+      document.querySelectorAll('#horizon-switcher [data-horizon]').forEach((b) => {
+        b.dataset.active = String(b.dataset.horizon === state.horizon);
+      });
+
+      const badgeCls = (st) => st === 'ok' ? 'soft-badge-ok' : st === 'warn' ? 'soft-badge-warn' : 'soft-badge-err';
+
+      document.getElementById('health-strip').innerHTML = `
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs text-[var(--muted-foreground)]">${isQuarter ? qData.label : 'Annual'} Net New ARR</span>
+            <span class="px-1.5 py-0.5 rounded text-xs font-medium tabular-nums ${badgeCls(arrStatus)}">${fmtMoney(arrGap, true)}</span>
+          </div>
+          <div class="mt-1 flex items-baseline gap-1.5">
+            <span class="text-base font-semibold tabular-nums">${fmtMoney(arrActual)}</span>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">/ ${fmtMoney(arrTarget)} target</span>
+          </div>
+        </div>
+
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs text-[var(--muted-foreground)]">${isQuarter ? qData.label : 'Annual'} GTM Budget</span>
+            <span class="px-1.5 py-0.5 rounded text-xs font-medium tabular-nums ${badgeCls(budStatus)}">${budgetVar >= 0 ? `${fmtMoney(budgetVar)} left` : `${fmtMoney(Math.abs(budgetVar))} over`}</span>
+          </div>
+          <div class="mt-1 flex items-baseline gap-1.5">
+            <span class="text-base font-semibold tabular-nums">${fmtMoney(budgetActual)}</span>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">/ ${fmtMoney(budgetCap)} cap</span>
+          </div>
+        </div>
+
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs text-[var(--muted-foreground)]">GTM Headcount</span>
+            <span class="px-1.5 py-0.5 rounded text-xs font-medium tabular-nums ${badgeCls(hcStatus)}">${s.headcountVariance >= 0 ? `${s.headcountVariance} open` : `${Math.abs(s.headcountVariance)} over`}</span>
+          </div>
+          <div class="mt-1 flex items-baseline gap-1.5">
+            <span class="text-base font-semibold tabular-nums">${s.totalHeadcountAsk} FTEs</span>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">/ ${s.headcountCap} cap</span>
+          </div>
+        </div>
+
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs text-[var(--muted-foreground)]">Efficiency Guardrails</span>
+            <span class="px-1.5 py-0.5 rounded text-xs font-medium tabular-nums ${badgeCls(effStatus)}">${s.cacPaybackMonths.toFixed(1)} mo payback</span>
+          </div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span class="text-base font-semibold tabular-nums">${s.magicNumber.toFixed(2)}x</span>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">Magic · ${s.effectiveNrrPct.toFixed(0)}% NRR</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. SVG CHART BUILDERS (Pure SVG, Theme-Aware, >=12px Labels)
+    // =========================================================================
+    function buildArrWaterfallSvg(evalRes) {
+      const s = evalRes.summary;
+      const d = evalRes.details;
+      const steps = [
+        { label: 'Beg. ARR', start: 0, end: s.beginningArr, val: s.beginningArr, color: 'var(--muted-foreground)', isTotal: true },
+        { label: 'Sales', start: s.beginningArr, end: s.beginningArr + d.sales.effectiveArr, val: d.sales.effectiveArr, color: 'var(--chart-1)' },
+        { label: 'Partners', start: s.beginningArr + d.sales.effectiveArr, end: s.beginningArr + d.sales.effectiveArr + d.partners.resellNetArr, val: d.partners.resellNetArr, color: 'var(--chart-3)' },
+        { label: 'Self-Serve', start: s.beginningArr + d.sales.effectiveArr + d.partners.resellNetArr, end: s.beginningArr + d.sales.effectiveArr + d.partners.resellNetArr + d.selfServe.netNewArr, val: d.selfServe.netNewArr, color: 'var(--chart-4)' },
+        { label: 'Expansion', start: s.beginningArr + d.sales.effectiveArr + d.partners.resellNetArr + d.selfServe.netNewArr, end: s.beginningArr + d.sales.effectiveArr + d.partners.resellNetArr + d.selfServe.netNewArr + d.expansion.grossExpansionArr, val: d.expansion.grossExpansionArr, color: 'var(--chart-5)' },
+        { label: 'Churn', start: s.projectedEndingArr + d.expansion.grossChurnArr, end: s.projectedEndingArr, val: -d.expansion.grossChurnArr, color: 'var(--error)' },
+        { label: 'End ARR', start: 0, end: s.projectedEndingArr, val: s.projectedEndingArr, color: 'var(--primary)', isTotal: true }
+      ];
+
+      const maxVal = Math.max(s.targetEndingArr, ...steps.map((st) => Math.max(st.start, st.end))) * 1.12;
+      const W = 560, H = 240, padL = 48, padR = 16, padT = 24, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const yScale = (v) => padT + plotH - (Math.max(0, v) / maxVal) * plotH;
+      const colW = plotW / steps.length;
+      const barW = Math.min(44, colW * 0.62);
+
+      const gridTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => maxVal * t);
+      const targetY = yScale(s.targetEndingArr);
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="ARR Bridge Waterfall Chart">
+          ${gridTicks.map((tv) => {
+            const y = yScale(tv);
+            return `
+              <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1"/>
+              <text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">$${(tv / 1e6).toFixed(0)}M</text>
+            `;
+          }).join('')}
+
+          <!-- Leadership Target Reference Line -->
+          <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="${W - padR - 4}" y="${targetY - 6}" text-anchor="end" font-size="12" font-weight="600" fill="var(--warning)">Target ${fmtMoneyCompact(s.targetEndingArr)}</text>
+
+          ${steps.map((st, idx) => {
+            const cx = padL + idx * colW + colW / 2;
+            const x = cx - barW / 2;
+            const topVal = Math.max(st.start, st.end);
+            const botVal = Math.min(st.start, st.end);
+            const y = yScale(topVal);
+            const h = Math.max(3, yScale(botVal) - y);
+            const valLabel = st.isTotal ? fmtMoneyCompact(st.val) : (st.val >= 0 ? `+${fmtMoneyCompact(st.val)}` : fmtMoneyCompact(st.val));
+            return `
+              <g>
+                <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${st.color}" opacity="${st.isTotal ? '0.92' : '0.88'}"/>
+                <text x="${cx}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${valLabel}</text>
+                <text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${st.label}</text>
+              </g>
+            `;
+          }).join('')}
+        </svg>
+      `;
+    }
+
+    function buildQuarterlyPacingSvg(evalRes) {
+      const qs = evalRes.quarters;
+      const maxVal = Math.max(...qs.map((q) => Math.max(q.totalArr, q.targetArr))) * 1.22;
+      const W = 520, H = 240, padL = 48, padR = 20, padT = 24, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const yScale = (v) => padT + plotH - (Math.max(0, v) / maxVal) * plotH;
+      const colW = plotW / 4;
+      const barW = Math.min(54, colW * 0.48);
+      const gridTicks = [0, 0.33, 0.66, 1].map((t) => maxVal * t);
+
+      const linePoints = qs.map((q, i) => `${padL + i * colW + colW / 2},${yScale(q.targetArr)}`).join(' ');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Quarterly Net New ARR Pacing Chart">
+          ${gridTicks.map((tv) => {
+            const y = yScale(tv);
+            return `
+              <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1"/>
+              <text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">$${(tv / 1e6).toFixed(1)}M</text>
+            `;
+          }).join('')}
+
+          ${qs.map((q, idx) => {
+            const cx = padL + idx * colW + colW / 2;
+            const x = cx - barW / 2;
+            const segs = [
+              { val: q.salesArr, color: 'var(--chart-1)' },
+              { val: q.partnerArr, color: 'var(--chart-3)' },
+              { val: q.selfServeArr, color: 'var(--chart-4)' },
+              { val: Math.max(0, q.expansionArr), color: 'var(--chart-5)' }
+            ];
+            let acc = 0;
+            const rects = segs.map((seg) => {
+              const yTop = yScale(acc + seg.val);
+              const yBot = yScale(acc);
+              acc += seg.val;
+              return `<rect x="${x}" y="${yTop}" width="${barW}" height="${Math.max(0, yBot - yTop)}" fill="${seg.color}" opacity="0.9"/>`;
+            }).join('');
+            const selectedRing = state.horizon === String(idx) ? `<rect x="${x - 3}" y="${yScale(acc) - 3}" width="${barW + 6}" height="${Math.max(4, yScale(0) - yScale(acc) + 6)}" rx="5" fill="none" stroke="var(--primary)" stroke-width="2"/>` : '';
+            return `
+              <g>
+                ${rects}
+                ${selectedRing}
+                <text x="${cx}" y="${yScale(acc) - 8}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${fmtMoneyCompact(q.totalArr)}</text>
+                <text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${q.label} (${Math.round(q.seasonalityPct)}%)</text>
+              </g>
+            `;
+          }).join('')}
+
+          <!-- Target Curve Overlay -->
+          <polyline points="${linePoints}" fill="none" stroke="var(--warning)" stroke-width="2.2"/>
+          ${qs.map((q, i) => {
+            const cx = padL + i * colW + colW / 2;
+            const cy = yScale(q.targetArr);
+            return `<circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--card)" stroke="var(--warning)" stroke-width="2.2"/>`;
+          }).join('')}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 5. MAIN ALLOCATION DASHBOARD VIEW
+    // =========================================================================
+    function renderDashboard(evalRes) {
+      const { summary, interlocks, functions, tradeoffs, quarters } = evalRes;
+      const isQuarter = state.horizon !== 'annual';
+      const qIdx = isQuarter ? Number(state.horizon) : null;
+      const qFactor = isQuarter ? quarters[qIdx].seasonalityPct / 100 : 1;
+
+      const pipe = interlocks.pipeline;
+      const pipeMax = Math.max(pipe.needed, pipe.supplied) * 1.08 || 1;
+      const pipeSegments = [
+        { label: 'Sales Outbound', val: pipe.sources.salesOutbound, color: 'var(--chart-1)' },
+        { label: 'Marketing Demand', val: pipe.sources.marketing, color: 'var(--chart-2)' },
+        { label: 'Partner Co-Sell', val: pipe.sources.partnerCoSell, color: 'var(--chart-3)' },
+        { label: 'Self-Serve PQL', val: pipe.sources.selfServePql, color: 'var(--chart-4)' }
+      ];
+      const neededPct = Math.min(98, (pipe.needed / pipeMax) * 100);
+
+      const csm = interlocks.csmCapacity;
+      const csmBarPct = Math.min(100, (csm.utilizationPct / 130) * 100);
+      const csmColor = csm.utilizationPct > 108 ? 'var(--error)' : csm.utilizationPct > 98 ? 'var(--warning)' : 'var(--success)';
+
+      const attrLabels = {
+        first_touch: 'First-Touch (Source)',
+        shared: 'Shared Split',
+        w_shaped: 'W-Shaped Multi-Touch'
+      };
+
+      const badgeCls = (st) => st === 'ok' ? 'soft-badge-ok' : st === 'warn' ? 'soft-badge-warn' : 'soft-badge-err';
+
+      return `
+        <!-- Row 1: ARR Bridge + Quarterly Pacing -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Annual ARR Bridge (Top-Down vs. Bottom-Up)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Beginning ARR → Function Net Additions → Churn → Ending ARR</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium tabular-nums ${summary.arrGap >= 0 ? 'soft-badge-ok' : 'soft-badge-warn'}">
+                ${summary.impliedGrowthPct.toFixed(1)}% YoY Growth
+              </span>
+            </div>
+            <div class="overflow-x-auto">${buildArrWaterfallSvg(evalRes)}</div>
+          </div>
+
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Quarterly Pacing vs. Leadership Curve</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Ramped bottom-up delivery (bars) vs. quarterly targets (line)</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>Sales</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--chart-3)"></span>Partners</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--chart-4)"></span>PLG</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--chart-5)"></span>CS</span>
+              </div>
+            </div>
+            <div class="overflow-x-auto">${buildQuarterlyPacingSvg(evalRes)}</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Function Allocation Matrix -->
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">GTM Target, Resource & Attribution Allocation (${isQuarter ? quarters[qIdx].label : 'FY2027 Annual'})</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Owned ARR sums to 100% with zero double-counting; Attributed ARR reflects active credit policy. Click any function to tune inputs.</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs text-[var(--muted-foreground)]">Attribution:</span>
+              <div class="inline-flex rounded-lg bg-[var(--background)] border border-[var(--border)] p-0.5 text-xs">
+                ${['first_touch', 'shared', 'w_shaped'].map((m) => `
+                  <button type="button" data-quick-attr="${m}" data-active="${state.plan.leadership.attributionModel === m}" class="pill-btn px-2 py-1 rounded-md cursor-pointer transition">${attrLabels[m].split(' ')[0]}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[720px]">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                  <th class="py-2.5 pr-3 font-medium">GTM Function</th>
+                  <th class="py-2.5 px-3 font-medium text-right">Owned ARR</th>
+                  <th class="py-2.5 px-3 font-medium text-right">Attributed ARR</th>
+                  <th class="py-2.5 px-3 font-medium text-right">Pipeline Supply</th>
+                  <th class="py-2.5 px-3 font-medium text-right">Budget Allocation</th>
+                  <th class="py-2.5 px-3 font-medium text-right">Headcount</th>
+                  <th class="py-2.5 px-3 font-medium text-right">Efficiency</th>
+                  <th class="py-2.5 pl-3 font-medium text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)] text-xs">
+                ${functions.map((fn) => {
+                  const ownedVal = fn.primaryArr * qFactor;
+                  const attrVal = fn.attributedArr * qFactor;
+                  const pipeVal = fn.pipelineContribution * qFactor;
+                  const budVal = fn.budget * (isQuarter ? (0.22 + qIdx * 0.02) : 1);
+                  const budPct = (fn.budget / Math.max(1, summary.totalBudgetAsk)) * 100;
+                  return `
+                    <tr data-jump-fn="${fn.id}" class="hover:bg-[var(--accent)] cursor-pointer transition">
+                      <td class="py-3 pr-3">
+                        <div class="flex items-center gap-2">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:var(${fn.colorVar})"></span>
+                          <div>
+                            <div class="font-semibold text-[var(--foreground)]">${fn.name}</div>
+                            <div class="text-xs text-[var(--muted-foreground)]">${fn.role}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-3 px-3 text-right font-mono tabular-nums font-semibold">${fn.primaryArr > 0 ? fmtMoney(ownedVal) : '—'}</td>
+                      <td class="py-3 px-3 text-right font-mono tabular-nums">${fmtMoney(attrVal)}</td>
+                      <td class="py-3 px-3 text-right font-mono tabular-nums">${fn.pipelineContribution > 0 ? fmtMoney(pipeVal) : '—'}</td>
+                      <td class="py-3 px-3 text-right font-mono tabular-nums">
+                        <div>${fmtMoney(budVal)}</div>
+                        <div class="text-xs text-[var(--muted-foreground)]">${budPct.toFixed(0)}% of GTM</div>
+                      </td>
+                      <td class="py-3 px-3 text-right font-mono tabular-nums">${fn.headcount} FTE</td>
+                      <td class="py-3 px-3 text-right tabular-nums text-[var(--muted-foreground)]">${fn.efficiencyLabel}</td>
+                      <td class="py-3 pl-3 text-right">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${badgeCls(fn.status)}">${fn.statusText}</span>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+              <tfoot>
+                <tr class="border-t-2 border-[var(--border)] font-semibold text-xs bg-[var(--background)]">
+                  <td class="py-3 pr-3 pl-2">Total Bottom-Up Plan</td>
+                  <td class="py-3 px-3 text-right font-mono tabular-nums">${fmtMoney(summary.bottomUpNetNewArr * qFactor)}</td>
+                  <td class="py-3 px-3 text-right font-mono tabular-nums">${fmtMoney(summary.bottomUpNetNewArr * qFactor)}</td>
+                  <td class="py-3 px-3 text-right font-mono tabular-nums">${fmtMoney(pipe.supplied * qFactor)}</td>
+                  <td class="py-3 px-3 text-right font-mono tabular-nums">${fmtMoney(summary.totalBudgetAsk * (isQuarter ? (0.22 + qIdx * 0.02) : 1))}</td>
+                  <td class="py-3 px-3 text-right font-mono tabular-nums">${summary.totalHeadcountAsk} FTE</td>
+                  <td class="py-3 px-3 text-right tabular-nums">${summary.magicNumber.toFixed(2)}x Magic</td>
+                  <td class="py-3 pl-3 pr-2 text-right tabular-nums ${summary.arrGap >= 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${fmtMoney(summary.arrGap * qFactor, true)} vs Goal</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Row 3: Cross-Functional Interlocks + Trade-Off Concession Engine -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <!-- Interlocks -->
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold">Cross-Functional Interlocks & Bottlenecks</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Live dependency checks across Sales, Marketing, Partners, PLG, and CS</p>
+            </div>
+
+            <!-- Interlock 1: Pipeline Coverage -->
+            <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-semibold">1. Sales Pipeline Coverage Interlock</div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium tabular-nums ${pipe.gap >= 0 ? 'soft-badge-ok' : 'soft-badge-err'}">
+                  ${pipe.coverageRatio.toFixed(2)}x coverage (${fmtMoney(pipe.gap, true)})
+                </span>
+              </div>
+              <div class="relative h-5 rounded-md bg-[var(--card)] border border-[var(--border)] overflow-hidden flex">
+                ${pipeSegments.map((seg) => `
+                  <div style="width:${(seg.val / pipeMax) * 100}%; background:${seg.color};" title="${seg.label}: ${fmtMoney(seg.val)}" class="h-full opacity-90"></div>
+                `).join('')}
+                <div style="left:${neededPct}%;" class="absolute top-0 bottom-0 w-0.5 bg-[var(--foreground)]" title="Sales Pipeline Required: ${fmtMoney(pipe.needed)}"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)] tabular-nums">
+                <span>Supply: <strong class="text-[var(--foreground)]">${fmtMoney(pipe.supplied)}</strong></span>
+                <span>Required: <strong class="text-[var(--foreground)]">${fmtMoney(pipe.needed)}</strong></span>
+                ${pipe.arrAtRisk > 0 ? `<span class="text-[var(--error)] font-medium">${fmtMoney(pipe.arrAtRisk)} Sales ARR starved</span>` : `<span class="text-[var(--success)] font-medium">Full AE capacity funded</span>`}
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1 text-xs">
+                ${pipeSegments.map((seg) => `
+                  <div class="flex items-center gap-1.5 text-[var(--muted-foreground)] truncate">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${seg.color}"></span>
+                    <span class="truncate">${seg.label.split(' ')[0]} ${fmtMoneyCompact(seg.val)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Interlock 2: CSM Book-of-Business -->
+            <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-semibold">2. CSM Book-of-Business Interlock</div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium tabular-nums ${csm.utilizationPct > 108 ? 'soft-badge-err' : csm.utilizationPct > 98 ? 'soft-badge-warn' : 'soft-badge-ok'}">
+                  ${Math.round(csm.utilizationPct)}% Loaded
+                </span>
+              </div>
+              <div class="relative h-3.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+                <div style="width:${csmBarPct}%; background:${csmColor};" class="h-full rounded-full transition-all"></div>
+                <div style="left:${(100 / 130) * 100}%;" class="absolute top-0 bottom-0 w-0.5 bg-[var(--foreground)]" title="100% Optimal Capacity"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] tabular-nums">
+                <span>Ending ARR: <strong class="text-[var(--foreground)]">${fmtMoney(csm.endingArr)}</strong> vs ${fmtMoney(csm.capacityArr)} CSM cap</span>
+                ${csm.churnAtRisk > 0 ? `<span class="text-[var(--error)] font-medium">-${fmtMoney(csm.churnAtRisk)} churn risk (+${csm.recommendedExtraCsms} CSMs)</span>` : `<span class="text-[var(--success)] font-medium">Retention protected</span>`}
+              </div>
+            </div>
+
+            <!-- Interlock 3: Resource Caps -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                <div class="flex justify-between text-xs">
+                  <span class="text-[var(--muted-foreground)]">Budget Utilization</span>
+                  <span class="font-mono font-semibold tabular-nums">${Math.round(interlocks.envelope.budgetUsedPct)}%</span>
+                </div>
+                <div class="h-2 rounded-full bg-[var(--card)] overflow-hidden">
+                  <div style="width:${Math.min(100, interlocks.envelope.budgetUsedPct)}%; background:${interlocks.envelope.budgetUsedPct > 100 ? 'var(--error)' : 'var(--primary)'};" class="h-full rounded-full"></div>
+                </div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                <div class="flex justify-between text-xs">
+                  <span class="text-[var(--muted-foreground)]">Headcount Cap</span>
+                  <span class="font-mono font-semibold tabular-nums">${Math.round(interlocks.envelope.headcountUsedPct)}%</span>
+                </div>
+                <div class="h-2 rounded-full bg-[var(--card)] overflow-hidden">
+                  <div style="width:${Math.min(100, interlocks.envelope.headcountUsedPct)}%; background:${interlocks.envelope.headcountUsedPct > 100 ? 'var(--error)' : 'var(--chart-4)'};" class="h-full rounded-full"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actionable Trade-Off & Concession Engine -->
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Orchestration Trade-Offs & Concessions</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Recommended cross-team adjustments under <strong class="text-[var(--foreground)]">${state.plan.leadership.allocationStrategy.toUpperCase()}</strong> strategy</p>
+              </div>
+              <button type="button" data-action="orchestrate" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">Auto-Orchestrate All</button>
+            </div>
+
+            <div class="space-y-2.5">
+              ${tradeoffs.map((t) => `
+                <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded text-xs font-medium ${badgeCls(t.severity)}">${t.category}</span>
+                      <span class="text-xs font-semibold text-[var(--foreground)]">${t.title}</span>
+                    </div>
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${t.rationale}</p>
+                  <div class="flex items-center justify-between gap-2 pt-1">
+                    <span class="text-xs font-medium text-[var(--foreground)]">${t.actionLabel}</span>
+                    <button type="button" data-apply-tradeoff="${t.id}" class="px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer transition shrink-0">Apply Concession</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. REUSABLE INPUT CONTROL BUILDER (Zero-jank live sliders)
+    // =========================================================================
+    function sliderControl({ path, label, value, min, max, step = 1, format = 'int', hint = '' }) {
+      const id = `ctrl-${path.replace(/\./g, '-')}`;
+      const displayVal = formatControlValue(value, format);
+      return `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="${id}" class="text-xs font-medium text-[var(--foreground)]">${label}</label>
+            <span id="${id}-val" class="text-xs font-mono font-semibold tabular-nums text-[var(--primary)]">${displayVal}</span>
+          </div>
+          <input id="${id}" type="range" data-bind="${path}" data-format="${format}" min="${min}" max="${max}" step="${step}" value="${value}" />
+          ${hint ? `<div class="text-xs text-[var(--muted-foreground)]">${hint}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function formatControlValue(val, format) {
+      const n = Number(val);
+      if (format === 'moneyM') return `$${(n / 1e6).toFixed(2)}M`;
+      if (format === 'moneyK') return `$${Math.round(n / 1e3).toLocaleString()}K`;
+      if (format === 'money') return `$${Math.round(n).toLocaleString()}`;
+      if (format === 'pct') return `${n.toFixed(1).replace(/\.0$/, '')}%`;
+      if (format === 'ratio') return `${n.toFixed(2)}x`;
+      if (format === 'mo') return `${n} mo`;
+      if (format === 'days') return `${n} days`;
+      if (format === 'qtr') return `${n} Qs`;
+      if (format === 'dec') return `${n.toFixed(1)}`;
+      return `${Math.round(n).toLocaleString()}`;
+    }
+
+    // =========================================================================
+    // 7. LEADERSHIP INPUT MODULE
+    // =========================================================================
+    function renderLeadershipView(evalRes) {
+      const L = state.plan.leadership;
+      const strategies = [
+        { id: 'balanced', name: 'Balanced Efficiency', desc: 'Optimizes ARR growth within payback & Magic Number guardrails across all 5 teams.' },
+        { id: 'growth', name: 'Growth-Max', desc: 'Prioritizes AE capacity & demand gen scale to hit aggressive top-line targets.' },
+        { id: 'plg', name: 'PLG / Low-CAC First', desc: 'Maximizes Self-Serve conversion & Expansion NRR before expanding Sales payroll.' },
+        { id: 'partner', name: 'Partner-Leveraged', desc: 'Deploys reseller & co-sell ecosystem to multiply pipeline per headcount dollar.' }
+      ];
+      const attrModels = [
+        { id: 'first_touch', name: 'First-Touch (Source)', desc: '100% credit to the sourcing function (Outbound, Marketing, Partner, or PLG).' },
+        { id: 'shared', name: 'Shared Split', desc: 'Splits Sales-closed deals between sourcing function and Direct Sales by custom weights.' },
+        { id: 'w_shaped', name: 'W-Shaped Multi-Touch', desc: 'Distributes credit across source, opportunity creation, close, and AM-assisted expansion.' }
+      ];
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Corporate Revenue Targets -->
+            <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+              <div>
+                <h2 class="text-sm font-semibold">Corporate Revenue & Retention Targets</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Top-down board goals that anchor bottom-up team allocations</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${sliderControl({ path: 'leadership.beginningArr', label: 'Beginning ARR', value: L.beginningArr, min: 5000000, max: 80000000, step: 1000000, format: 'moneyM' })}
+                ${sliderControl({ path: 'leadership.targetNetNewArr', label: 'Target Net New ARR', value: L.targetNetNewArr, min: 4000000, max: 40000000, step: 200000, format: 'moneyM' })}
+                ${sliderControl({ path: 'leadership.targetNrr', label: 'Target NRR', value: L.targetNrr, min: 95, max: 140, step: 1, format: 'pct' })}
+                ${sliderControl({ path: 'leadership.targetGrr', label: 'Target GRR Floor', value: L.targetGrr, min: 80, max: 98, step: 1, format: 'pct' })}
+                ${sliderControl({ path: 'leadership.grossMarginPct', label: 'SaaS Gross Margin', value: L.grossMarginPct, min: 65, max: 92, step: 1, format: 'pct' })}
+                ${sliderControl({ path: 'leadership.targetPipelineCoverage', label: 'Min Pipeline Coverage', value: L.targetPipelineCoverage, min: 2.5, max: 5.5, step: 0.1, format: 'ratio' })}
+              </div>
+            </div>
+
+            <!-- Resource Envelopes & Guardrails -->
+            <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+              <div>
+                <h2 class="text-sm font-semibold">Resource Caps & Efficiency Guardrails</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Hard budget and headcount envelopes shared across all five GTM functions</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${sliderControl({ path: 'leadership.budgetCap', label: 'Total GTM Budget Cap', value: L.budgetCap, min: 5000000, max: 35000000, step: 250000, format: 'moneyM' })}
+                ${sliderControl({ path: 'leadership.headcountCap', label: 'Total GTM Headcount Cap', value: L.headcountCap, min: 25, max: 160, step: 1, format: 'int' })}
+                ${sliderControl({ path: 'leadership.maxCacPaybackMonths', label: 'Max Blended CAC Payback', value: L.maxCacPaybackMonths, min: 8, max: 30, step: 1, format: 'mo' })}
+                ${sliderControl({ path: 'leadership.minMagicNumber', label: 'Min GTM Magic Number', value: L.minMagicNumber, min: 0.5, max: 1.5, step: 0.05, format: 'ratio' })}
+              </div>
+            </div>
+
+            <!-- Quarterly Seasonality -->
+            <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+              <div>
+                <h2 class="text-sm font-semibold">Quarterly Bookings Seasonality Curve</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Relative quarterly weights (auto-normalized to 100%)</p>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                ${[0, 1, 2, 3].map((i) => sliderControl({ path: `leadership.seasonality.${i}`, label: `Q${i + 1} Weight`, value: L.seasonality[i], min: 10, max: 45, step: 1, format: 'pct' })).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Strategy, Attribution & Live Leadership Output -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3">
+              <h2 class="text-sm font-semibold">Orchestration Allocation Strategy</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Drives how the internal solver prioritizes budget, headcount, and concessions</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${strategies.map((st) => `
+                  <button type="button" data-strategy="${st.id}" data-active="${L.allocationStrategy === st.id}" class="strategy-card text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer transition space-y-1">
+                    <div class="text-xs font-semibold text-[var(--foreground)]">${st.name}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] leading-snug">${st.desc}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3">
+              <h2 class="text-sm font-semibold">Revenue Attribution Policy</h2>
+              <div class="space-y-2">
+                ${attrModels.map((m) => `
+                  <button type="button" data-attr-model="${m.id}" data-active="${L.attributionModel === m.id}" class="strategy-card w-full text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer transition">
+                    <div class="text-xs font-semibold text-[var(--foreground)]">${m.name}</div>
+                    <div class="text-xs text-[var(--muted-foreground)]">${m.desc}</div>
+                  </button>
+                `).join('')}
+              </div>
+              ${L.attributionModel === 'shared' ? `
+                <div class="pt-2 border-t border-[var(--border)] space-y-3">
+                  <div class="text-xs font-medium text-[var(--muted-foreground)]">Shared Credit Weights (Marketing / Sales / Partners)</div>
+                  ${sliderControl({ path: 'leadership.sharedWeights.marketing', label: 'Marketing Weight', value: L.sharedWeights.marketing, min: 10, max: 70, step: 5, format: 'pct' })}
+                  ${sliderControl({ path: 'leadership.sharedWeights.sales', label: 'Direct Sales Weight', value: L.sharedWeights.sales, min: 20, max: 80, step: 5, format: 'pct' })}
+                  ${sliderControl({ path: 'leadership.sharedWeights.partners', label: 'Partner Co-Sell Weight', value: L.sharedWeights.partners, min: 5, max: 50, step: 5, format: 'pct' })}
+                </div>
+              ` : ''}
+            </div>
+
+            <div id="live-output-panel" class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3">
+              ${renderLeadershipOutput(evalRes)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLeadershipOutput(evalRes) {
+      const s = evalRes.summary;
+      const targetGrowth = (s.targetNetNewArr / Math.max(1, s.beginningArr)) * 100;
+      const normQ = normalizeSeasonality(state.plan.leadership.seasonality);
+      return `
+        <h2 class="text-sm font-semibold">Executive Plan Summary</h2>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Target Ending ARR</div>
+            <div class="text-sm font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(s.targetEndingArr)}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">+${targetGrowth.toFixed(1)}% YoY</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Projected Ending ARR</div>
+            <div class="text-sm font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(s.projectedEndingArr)}</div>
+            <div class="text-xs ${s.arrGap >= 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]'} tabular-nums">${fmtMoney(s.arrGap, true)} vs goal</div>
+          </div>
+        </div>
+        <div class="space-y-1.5 pt-1">
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">Normalized Quarterly Targets</div>
+          <div class="grid grid-cols-4 gap-2 text-center text-xs">
+            ${normQ.map((pct, i) => `
+              <div class="p-2 rounded-md bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Q${i + 1} (${Math.round(pct)}%)</div>
+                <div class="font-mono font-semibold tabular-nums mt-0.5">${fmtMoneyCompact(s.targetNetNewArr * (pct / 100))}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. THE 5 GTM FUNCTION INPUT SCREENS
+    // =========================================================================
+    function renderFunctionView(fnId, evalRes) {
+      const p = state.plan;
+      let leftHtml = '';
+
+      if (fnId === 'sales') {
+        const s = p.sales;
+        leftHtml = `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold">Headcount, Hiring & Ramp Capacity</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Direct quota-carrying AE capacity and supporting SDR/SE pod ratios</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${sliderControl({ path: 'sales.startingAEs', label: 'Starting Ramped AEs', value: s.startingAEs, min: 2, max: 35, step: 1, format: 'int' })}
+              ${sliderControl({ path: 'sales.plannedNewAEs', label: 'Planned New AE Hires', value: s.plannedNewAEs, min: 0, max: 25, step: 1, format: 'int' })}
+              ${sliderControl({ path: 'sales.rampMonths', label: 'AE Ramp Time', value: s.rampMonths, min: 1, max: 9, step: 1, format: 'mo' })}
+              ${sliderControl({ path: 'sales.expectedAttainmentPct', label: 'Expected Quota Attainment', value: s.expectedAttainmentPct, min: 55, max: 110, step: 1, format: 'pct' })}
+              ${sliderControl({ path: 'sales.attritionPct', label: 'Annual AE Attrition', value: s.attritionPct, min: 0, max: 30, step: 1, format: 'pct' })}
+              ${sliderControl({ path: 'sales.sdrToAeRatio', label: 'SDR-to-AE Pod Ratio', value: s.sdrToAeRatio, min: 0.2, max: 1.2, step: 0.05, format: 'ratio' })}
+              ${sliderControl({ path: 'sales.seToAeRatio', label: 'SE-to-AE Ratio', value: s.seToAeRatio, min: 0.1, max: 0.6, step: 0.05, format: 'ratio' })}
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold">Quota Economics, Win Rate & Outbound Sourcing</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Pipeline not self-sourced by Sales must be fulfilled by Marketing, Partners, or PLG</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${sliderControl({ path: 'sales.aeAnnualQuota', label: 'Annual Quota per AE', value: s.aeAnnualQuota, min: 400000, max: 1600000, step: 20000, format: 'moneyK' })}
+              ${sliderControl({ path: 'sales.avgAcv', label: 'Average Contract Value (ACV)', value: s.avgAcv, min: 15000, max: 150000, step: 2000, format: 'moneyK' })}
+              ${sliderControl({ path: 'sales.winRatePct', label: 'Opportunity Win Rate', value: s.winRatePct, min: 12, max: 45, step: 1, format: 'pct' })}
+              ${sliderControl({ path: 'sales.outboundSelfSourcePct', label: 'Sales/SDR Self-Sourced Pipe %', value: s.outboundSelfSourcePct, min: 10, max: 60, step: 1, format: 'pct' })}
+              ${sliderControl({ path: 'sales.aeLoadedCost', label: 'AE Fully-Loaded Cost', value: s.aeLoadedCost, min: 140000, max: 350000, step: 5000, format: 'moneyK' })}
+              ${sliderControl({ path: 'sales.programBudget', label: 'Sales Tools, Enablement & T&E', value: s.programBudget, min: 100000, max: 1500000, step: 20000, format: 'moneyK' })}
+            </div>
+          </div>
+        `;
+      } else if (fnId === 'marketing') {
+        const m = p.marketing;
+        leftHtml = `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold">Marketing Team & Program Spend</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Splits program dollars between Sales-assisted Demand Gen and Self-Serve PLG lift</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${sliderControl({ path: 'marketing.headcount', label: 'Marketing Headcount (FTE)', value: m.headcount, min: 3, max: 35, step: 1, format: 'int' })}
+              ${sliderControl({ path: 'marketing.avgLoadedCost', label: 'Avg Loaded Cost / FTE', value: m.avgLoadedCost, min: 100000, max: 240000, step: 5000, format: 'moneyK' })}
+              ${sliderControl({ path: 'marketing.programBudget', label: 'Total Program & Media Budget', value: m.programBudget, min: 500000, max: 8000000, step: 50000, format: 'moneyM' })}
+              ${sliderControl({ path: 'marketing.plgBudgetSharePct', label: 'Budget Supporting Self-Serve PLG', value: m.plgBudgetSharePct, min: 0, max: 50, step: 2, format: 'pct' })}
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold">Demand Funnel Economics & Channel Mix</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Higher Content/SEO & ABM shares improve SQO conversion yield</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${sliderControl({ path: 'marketing.costPerMql', label: 'Blended Cost per MQL', value: m.costPerMql, min: 150, max: 850, step: 10, format: 'money' })}
+              ${sliderControl({ path: 'marketing.mqlToSqlPct', label: 'MQL → Qualified Opp (SQO) %', value: m.mqlToSqlPct, min: 3, max: 18, step: 0.5, format: 'pct' })}
+              ${sliderControl({ path: 'marketing.avgSqlDealSize', label: 'Avg SQO Deal Size', value: m.avgSqlDealSize, min: 20000, max: 120000, step: 2000, format: 'moneyK' })}
+              ${sliderControl({ path: 'marketing.channelMix.paidDigital', label: 'Mix: Paid Digital', value: m.channelMix.paidDigital, min: 5, max: 70, step: 2, format: 'pct' })}
+              ${sliderControl({ path: 'marketing.channelMix.contentSeo', label: 'Mix: Content & SEO', value: m.channelMix.contentSeo, min: 5, max: 60, step: 2, format: 'pct' })}
+              ${sliderControl({ path: 'marketing.channelMix.abm', label: 'Mix: Enterprise ABM', value: m.channelMix.abm, min: 5, max: 50, step: 2, format: 'pct' })}
+            </div>
+          </div>
+        `;
+      } else if (fnId === 'partners') {
+        const pt = p.partners;
+        leftHtml = `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold">Partner Ecosystem & Recruitment</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Transacting VARs, SIs, and marketplace alliances</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${sliderControl({ path: 'partners.headcount', label: 'Partner Team Headcount (PAMs)', value: pt.headcount, min: 1, max: 20, step: 1, format: 'int' })}
+              ${sliderControl({ path: 'partners.avgLoadedCost', label: 'Avg Loaded Cost / PAM', value: pt.avgLoadedCost, min: 120000, max: 260000, step: 5000, format: 'moneyK' })}
+              ${sliderControl({ path: 'partners.mdfBudget', label: 'MDF & Co-Marketing Budget', value: pt.mdfBudget, min: 50000, max: 1800000, step: 25000, format: 'moneyK' })}
+              ${sliderControl({ path: 'partners.activePartners', label: 'Active Transacting Partners', value: pt.activePartners, min: 4, max: 60, step: 1, format: 'int' })}
+              ${sliderControl({ path: 'partners.newPartnersPlanned', label: 'New Partners Recruited', value: pt.newPartnersPlanned, min: 0, max: 40, step: 1, format: 'int' })}
+              ${sliderControl({ path: 'partners.partnerRampQuarters', label: 'New Partner Ramp Time', value: pt.partnerRampQuarters, min: 1, max: 4, step: 1, format: 'qtr' })}
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold">Resell vs. Co-Sell Motion & Margin</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Resell books direct channel ARR; Co-Sell feeds high-win-rate pipeline to Direct Sales</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${sliderControl({ path: 'partners.dealsPerPartnerYear', label: 'Avg Deals / Ramped Partner / Yr', value: pt.dealsPerPartnerYear, min: 1.0, max: 8.0, step: 0.2, format: 'dec' })}
+              ${sliderControl({ path: 'partners.avgAcv', label: 'Partner Deal ACV', value: pt.avgAcv, min: 15000, max: 120000, step: 2000, format: 'moneyK' })}
+              ${sliderControl({ path: 'partners.winRatePct', label: 'Partner-Assisted Win Rate', value: pt.winRatePct, min: 15, max: 50, step: 1, format: 'pct' })}
+              ${sliderControl({ path: 'partners.resellSharePct', label: 'Resell Motion Share (vs. Co-Sell)', value: pt.resellSharePct, min: 0, max: 100, step: 5, format: 'pct' })}
+              ${sliderControl({ path: 'partners.partnerCommissionPct', label: 'Avg Partner Margin / Fee', value: pt.partnerCommissionPct, min: 10, max: 35, step: 1, format: 'pct' })}
+            </div>
+          </div>
+        `;
+      } else if (fnId === 'selfServe') {
+        const ss = p.selfServe;
+        leftHtml = `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold">PLG Acquisition & Conversion Funnel</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Self-serve SMB checkout funnel augmented by Marketing PLG spend</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${sliderControl({ path: 'selfServe.monthlySignups', label: 'Starting Monthly Signups', value: ss.monthlySignups, min: 800, max: 12000, step: 100, format: 'int' })}
+              ${sliderControl({ path: 'selfServe.qoqOrganicGrowthPct', label: 'QoQ Organic Traffic Growth', value: ss.qoqOrganicGrowthPct, min: 0, max: 20, step: 1, format: 'pct' })}
+              ${sliderControl({ path: 'selfServe.activationRatePct', label: 'Signup → Activated Workspace %', value: ss.activationRatePct, min: 12, max: 55, step: 1, format: 'pct' })}
+              ${sliderControl({ path: 'selfServe.paidConversionPct', label: 'Activated → Paid Conversion %', value: ss.paidConversionPct, min: 2, max: 18, step: 0.2, format: 'pct' })}
+              ${sliderControl({ path: 'selfServe.annualArpa', label: 'Self-Serve Annual ARPA', value: ss.annualArpa, min: 600, max: 8000, step: 100, format: 'money' })}
+              ${sliderControl({ path: 'selfServe.monthlyChurnPct', label: 'Monthly SMB Logo Churn', value: ss.monthlyChurnPct, min: 0.5, max: 5.0, step: 0.1, format: 'pct' })}
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold">PQL Sales Handoff & Growth Team</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">High-intent workspaces handed off to Sales as Product-Qualified Leads</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${sliderControl({ path: 'selfServe.pqlHandoffRatePct', label: 'PQL Handoff Rate (% of Activated)', value: ss.pqlHandoffRatePct, min: 0.5, max: 8.0, step: 0.1, format: 'pct' })}
+              ${sliderControl({ path: 'selfServe.pqlAvgDealSize', label: 'Avg PQL Sales Deal Size', value: ss.pqlAvgDealSize, min: 10000, max: 70000, step: 2000, format: 'moneyK' })}
+              ${sliderControl({ path: 'selfServe.headcount', label: 'PLG Growth Team (FTEs)', value: ss.headcount, min: 2, max: 20, step: 1, format: 'int' })}
+              ${sliderControl({ path: 'selfServe.programBudget', label: 'PLG Infra & Experimentation Budget', value: ss.programBudget, min: 100000, max: 1500000, step: 20000, format: 'moneyK' })}
+            </div>
+          </div>
+        `;
+      } else if (fnId === 'expansion') {
+        const ex = p.expansion;
+        leftHtml = `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold">Customer Success & Expansion Capacity</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Exceeding Max ARR per CSM automatically triggers churn-risk degradation</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${sliderControl({ path: 'expansion.csmHeadcount', label: 'CSM Headcount (FTE)', value: ex.csmHeadcount, min: 5, max: 40, step: 1, format: 'int' })}
+              ${sliderControl({ path: 'expansion.maxArrPerCsm', label: 'Max ARR Managed / CSM', value: ex.maxArrPerCsm, min: 1200000, max: 3800000, step: 100000, format: 'moneyM' })}
+              ${sliderControl({ path: 'expansion.amHeadcount', label: 'Expansion AM Headcount', value: ex.amHeadcount, min: 0, max: 16, step: 1, format: 'int' })}
+              ${sliderControl({ path: 'expansion.csmLoadedCost', label: 'CSM Fully-Loaded Cost', value: ex.csmLoadedCost, min: 95000, max: 210000, step: 5000, format: 'moneyK' })}
+              ${sliderControl({ path: 'expansion.amLoadedCost', label: 'Expansion AM Loaded Cost', value: ex.amLoadedCost, min: 120000, max: 280000, step: 5000, format: 'moneyK' })}
+              ${sliderControl({ path: 'expansion.programBudget', label: 'CS Platforms & Programs Budget', value: ex.programBudget, min: 80000, max: 1200000, step: 20000, format: 'moneyK' })}
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold">Retention & Expansion Drivers</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Anchored live to Leadership's ${fmtMoney(p.leadership.beginningArr)} Beginning ARR renewal base</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${sliderControl({ path: 'expansion.grrPct', label: 'Baseline Gross Retention (GRR)', value: ex.grrPct, min: 80, max: 98, step: 0.5, format: 'pct' })}
+              ${sliderControl({ path: 'expansion.grossExpansionPct', label: 'Gross Upsell & Cross-Sell %', value: ex.grossExpansionPct, min: 8, max: 42, step: 0.5, format: 'pct' })}
+              ${sliderControl({ path: 'expansion.csExpansionOwnershipPct', label: 'CS-Led Expansion Ownership (vs AM)', value: ex.csExpansionOwnershipPct, min: 20, max: 100, step: 5, format: 'pct' })}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-7 space-y-4">${leftHtml}</div>
+          <div id="live-output-panel" class="lg:col-span-5 space-y-4 lg:sticky lg:top-4">
+            ${renderFunctionOutput(fnId, evalRes)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFunctionOutput(fnId, evalRes) {
+      const d = evalRes.details;
+      const pipe = evalRes.interlocks.pipeline;
+      const csm = evalRes.interlocks.csmCapacity;
+
+      if (fnId === 'sales') {
+        const s = d.sales;
+        return `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold">Live Sales Capacity & Interlock Output</h2>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium ${pipe.gap >= 0 ? 'soft-badge-ok' : 'soft-badge-err'}">${pipe.coverageRatio.toFixed(2)}x Pipe</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Effective Sales ARR</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(s.effectiveArr)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Quota cap: ${fmtMoney(s.capacityBookings)}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Effective Ramped AEs</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${s.effectiveAEs.toFixed(1)} FTE</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${s.totalAEsEnd} AE · ${s.sdrCount} SDR · ${s.seCount} SE</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Total Sales Budget</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(s.budget)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${s.totalHC} total headcount</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Pipeline Required</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(s.pipelineNeeded)}</div>
+                <div class="text-xs ${pipe.gap >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtMoney(pipe.gap, true)} vs supply</div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-[var(--border)] space-y-2 text-xs">
+              <div class="font-semibold">Pipeline Dependency Breakdown</div>
+              ${[
+                ['Sales Outbound (Self)', pipe.sources.salesOutbound, 'var(--chart-1)'],
+                ['Marketing Demand Gen', pipe.sources.marketing, 'var(--chart-2)'],
+                ['Partner Co-Sell', pipe.sources.partnerCoSell, 'var(--chart-3)'],
+                ['Self-Serve PQL Handoff', pipe.sources.selfServePql, 'var(--chart-4)']
+              ].map(([lbl, val, col]) => `
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-2 h-2 rounded-full" style="background:${col}"></span>${lbl}</span>
+                  <span class="font-mono font-medium tabular-nums">${fmtMoney(val)} (${Math.round((val / Math.max(1, pipe.supplied)) * 100)}%)</span>
+                </div>
+              `).join('')}
+            </div>
+            ${s.pipelineConstrainedArrLoss > 0 ? `
+              <div class="p-3 rounded-lg soft-badge-err text-xs">
+                <strong>Pipeline Starvation Alert:</strong> Sales is losing <strong>${fmtMoney(s.pipelineConstrainedArrLoss)}</strong> in attainable ARR because combined pipeline supply falls below required coverage.
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (fnId === 'marketing') {
+        const m = d.marketing;
+        const shareOfPipe = (m.pipelineGenerated / Math.max(1, pipe.supplied)) * 100;
+        return `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold">Live Marketing Funnel & Yield Output</h2>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium ${m.pipelinePerSpendDollar >= 7 ? 'soft-badge-ok' : 'soft-badge-warn'}">${m.pipelinePerSpendDollar.toFixed(1)}x Pipe/Spend</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Sales Pipeline Supplied</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(m.pipelineGenerated)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${shareOfPipe.toFixed(0)}% of total Sales pipe</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Attributed ARR Credit</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(evalRes.attributedArr.marketing)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${state.plan.leadership.attributionModel.replace('_', ' ')}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Total Marketing Budget</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(m.budget)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${fmtMoney(m.payroll)} payroll · ${fmtMoney(state.plan.marketing.programBudget)} prog</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">PLG Signup Lift</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${((d.selfServe.mktPlgLift - 1) * 100 >= 0 ? '+' : '') + ((d.selfServe.mktPlgLift - 1) * 100).toFixed(1)}%</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${fmtMoney(m.plgBudget)} PLG spend</div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-[var(--border)] space-y-2 text-xs">
+              <div class="font-semibold">Demand Generation Funnel</div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Demand Program Spend</span><span class="font-mono tabular-nums">${fmtMoney(m.demandBudget)}</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Annual MQLs Generated</span><span class="font-mono tabular-nums">${fmtInt(m.mqlsGenerated)}</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Channel Mix Quality Modifier</span><span class="font-mono tabular-nums">${m.qualityBoost.toFixed(2)}x</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Qualified Opportunities (SQOs)</span><span class="font-mono font-semibold tabular-nums">${fmtInt(m.sqlsGenerated)}</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Implied Sourced ARR (at Sales Win%)</span><span class="font-mono font-semibold tabular-nums">${fmtMoney(m.sourcedArrPotential)}</span></div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (fnId === 'partners') {
+        const pt = d.partners;
+        return `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold">Live Partner Channel Output</h2>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium soft-badge-info">${pt.effectivePartners.toFixed(1)} Eff. Partners</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Direct Resell Net ARR</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(pt.resellNetArr)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">After ${fmtMoney(pt.commissionCost)} margin</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Co-Sell Pipeline to Sales</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(pt.coSellPipeline)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">~${fmtMoney(pt.coSellArrPotential)} ARR potential</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Partner Attributed ARR</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(evalRes.attributedArr.partners)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Total deals: ${Math.round(pt.totalPartnerDeals)}/yr</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Total Partner Budget</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(pt.budget)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${state.plan.partners.headcount} PAMs + MDF</div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-[var(--border)] space-y-1.5 text-xs">
+              <div class="flex justify-between text-[var(--muted-foreground)]">
+                <span>Resell Motion (${state.plan.partners.resellSharePct}%)</span>
+                <span>Co-Sell Motion (${100 - state.plan.partners.resellSharePct}%)</span>
+              </div>
+              <div class="h-3 rounded-full overflow-hidden flex bg-[var(--background)] border border-[var(--border)]">
+                <div style="width:${state.plan.partners.resellSharePct}%; background:var(--chart-3);" class="h-full"></div>
+                <div style="width:${100 - state.plan.partners.resellSharePct}%; background:var(--chart-1);" class="h-full opacity-75"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (fnId === 'selfServe') {
+        const ss = d.selfServe;
+        return `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold">Live Self-Serve (PLG) Funnel Output</h2>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium soft-badge-ok">${fmtInt(ss.paidAccounts)} New Paid</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Self-Serve Net New ARR</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(ss.netNewArr)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Gross ${fmtMoney(ss.grossNewArr)} - ${fmtMoney(ss.churnArr)} churn</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">PQL Pipeline to Sales</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(ss.pqlPipelineGenerated)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${fmtInt(ss.pqlCount)} PQL handoffs</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">PLG Attributed ARR</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(evalRes.attributedArr.selfServe)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Includes PQL credit</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Total PLG Budget</div>
+                <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(ss.budget)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${state.plan.selfServe.headcount} FTEs + Infra</div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-[var(--border)] space-y-2 text-xs">
+              <div class="font-semibold">Annual PLG Funnel Velocity</div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Annual Signups (w/ Mkt Lift)</span><span class="font-mono tabular-nums">${fmtInt(ss.annualSignups)}</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Activated Workspaces</span><span class="font-mono tabular-nums">${fmtInt(ss.activatedUsers)}</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Paid Self-Serve Conversions</span><span class="font-mono font-semibold tabular-nums">${fmtInt(ss.paidAccounts)}</span></div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Expansion / CS
+      const ex = d.expansion;
+      return `
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">Live Retention & CSM Capacity Output</h2>
+            <span class="px-2 py-0.5 rounded-full text-xs font-medium ${csm.utilizationPct > 108 ? 'soft-badge-err' : csm.utilizationPct > 98 ? 'soft-badge-warn' : 'soft-badge-ok'}">${Math.round(csm.utilizationPct)}% CSM Load</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Effective Net Expansion</div>
+              <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(ex.netExpansionArr, true)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${ex.effectiveNrrPct.toFixed(1)}% NRR (goal ${state.plan.leadership.targetNrr}%)</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Effective GRR</div>
+              <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${ex.effectiveGrrPct.toFixed(1)}%</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Gross Churn: -${fmtMoney(ex.grossChurnArr)}</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">CSM Book Capacity</div>
+              <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(ex.csmTotalCapacityArr)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Ending ARR: ${fmtMoney(csm.endingArr)}</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Total CS / AM Budget</div>
+              <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtMoney(ex.budget)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${state.plan.expansion.csmHeadcount} CSM · ${state.plan.expansion.amHeadcount} AM</div>
+            </div>
+          </div>
+          ${ex.csmChurnPenaltyArr > 0 ? `
+            <div class="p-3 rounded-lg soft-badge-err text-xs">
+              <strong>CSM Overload Penalty Active:</strong> CSM utilization (${Math.round(csm.utilizationPct)}%) exceeds the 105% safe threshold, adding <strong>${fmtMoney(ex.csmChurnPenaltyArr)}</strong> in modeled churn. Recommend adding <strong>+${ex.recommendedExtraCsms} CSM${ex.recommendedExtraCsms > 1 ? 's' : ''}</strong>.
+            </div>
+          ` : `
+            <div class="p-3 rounded-lg soft-badge-ok text-xs">
+              <strong>Healthy Book-of-Business:</strong> CSM capacity comfortably covers projected Ending ARR with zero overload churn drag.
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. ACCOUNTABILITY & RACI MATRIX VIEW
+    // =========================================================================
+    function renderRaciView(evalRes) {
+      const cols = [
+        { key: 'sales', label: 'Direct Sales' },
+        { key: 'marketing', label: 'Marketing' },
+        { key: 'partners', label: 'Partners' },
+        { key: 'selfServe', label: 'Self-Serve' },
+        { key: 'expansion', label: 'Expansion (CS)' }
+      ];
+      const raciStyle = (val) => {
+        if (val === 'A') return 'bg-[var(--primary)] text-[var(--primary-foreground)] font-bold';
+        if (val === 'R') return 'soft-badge-ok font-semibold';
+        if (val === 'C') return 'soft-badge-warn font-medium';
+        return 'soft-badge-muted';
+      };
+
+      const pipeOk = evalRes.interlocks.pipeline.coverageRatio >= state.plan.leadership.targetPipelineCoverage;
+      const grrOk = evalRes.summary.effectiveGrrPct >= state.plan.leadership.targetGrr;
+      const nrrOk = evalRes.summary.effectiveNrrPct >= state.plan.leadership.targetNrr;
+      const csmOk = evalRes.interlocks.csmCapacity.utilizationPct <= 105;
+
+      return `
+        <div class="space-y-4">
+          <!-- Live SLA Governance Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            ${[
+              ['Pipeline Coverage SLA', `${evalRes.interlocks.pipeline.coverageRatio.toFixed(2)}x vs ${state.plan.leadership.targetPipelineCoverage.toFixed(1)}x`, pipeOk],
+              ['Gross Retention SLA', `${evalRes.summary.effectiveGrrPct.toFixed(1)}% vs ${state.plan.leadership.targetGrr}%`, grrOk],
+              ['Net Retention SLA', `${evalRes.summary.effectiveNrrPct.toFixed(1)}% vs ${state.plan.leadership.targetNrr}%`, nrrOk],
+              ['CSM Load Ceiling', `${Math.round(evalRes.interlocks.csmCapacity.utilizationPct)}% vs <=105%`, csmOk]
+            ].map(([title, val, ok]) => `
+              <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs text-[var(--muted-foreground)]">${title}</div>
+                  <div class="text-xs font-mono font-semibold tabular-nums mt-0.5">${val}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium ${ok ? 'soft-badge-ok' : 'soft-badge-err'}">${ok ? 'Met' : 'Breach'}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Interactive RACI Matrix -->
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Cross-Functional RACI & Handoff Ownership</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Click any cell to cycle ownership (<strong class="text-[var(--foreground)]">R</strong> Responsible · <strong class="text-[var(--foreground)]">A</strong> Accountable · <strong class="text-[var(--foreground)]">C</strong> Consulted · <strong class="text-[var(--foreground)]">I</strong> Informed). Each workflow must have exactly one Accountable (A) owner.</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                    <th class="py-2.5 pr-3 font-medium">GTM Workflow & Handoff</th>
+                    <th class="py-2.5 px-3 font-medium">Target SLA</th>
+                    ${cols.map((c) => `<th class="py-2.5 px-2 font-medium text-center">${c.label}</th>`).join('')}
+                    <th class="py-2.5 pl-3 font-medium text-right">Governance</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)] text-xs">
+                  ${state.raci.map((row, rIdx) => {
+                    const aCount = cols.filter((c) => row[c.key] === 'A').length;
+                    const validA = aCount === 1;
+                    return `
+                      <tr>
+                        <td class="py-3 pr-3 font-medium text-[var(--foreground)]">${row.process}</td>
+                        <td class="py-3 px-3 font-mono text-[var(--muted-foreground)]">${row.sla}</td>
+                        ${cols.map((c) => `
+                          <td class="py-2.5 px-2 text-center">
+                            <button type="button" data-raci-row="${rIdx}" data-raci-col="${c.key}" class="w-8 h-8 rounded-md text-xs cursor-pointer transition hover:opacity-85 ${raciStyle(row[c.key])}">
+                              ${row[c.key]}
+                            </button>
+                          </td>
+                        `).join('')}
+                        <td class="py-3 pl-3 text-right">
+                          <span class="px-2 py-0.5 rounded-full text-xs font-medium ${validA ? 'soft-badge-ok' : 'soft-badge-err'}">
+                            ${validA ? 'Clear Owner' : aCount === 0 ? 'Missing A' : `${aCount} A's (Conflict)`}
+                          </span>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. EVENT WIRING & SMOOTH TARGETED UPDATES
+    // =========================================================================
+    function setByPath(obj, path, value) {
+      const parts = path.split('.');
+      let cur = obj;
+      for (let i = 0; i < parts.length - 1; i++) {
+        cur = cur[parts[i]];
+      }
+      cur[parts[parts.length - 1]] = value;
+    }
+
+    function wireViewEvents(evalRes) {
+      // Smooth range slider binding (updates readouts, top health strip, sidebar badges, and live output panel WITHOUT destroying active input focus!)
+      document.querySelectorAll('input[data-bind]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const path = e.target.dataset.bind;
+          const format = e.target.dataset.format;
+          const val = Number(e.target.value);
+          setByPath(state.plan, path, val);
+          const readout = document.getElementById(`${e.target.id}-val`);
+          if (readout) readout.textContent = formatControlValue(val, format);
+
+          const updatedEval = evaluatePlan(state.plan);
+          renderHealthStrip(updatedEval);
+          renderNavigation(updatedEval);
+          const outPanel = document.getElementById('live-output-panel');
+          if (outPanel) {
+            if (state.activeView === 'leadership') {
+              outPanel.innerHTML = renderLeadershipOutput(updatedEval);
+            } else {
+              outPanel.innerHTML = renderFunctionOutput(state.activeView, updatedEval);
+            }
+          }
+        });
+      });
+
+      // Strategy cards
+      document.querySelectorAll('[data-strategy]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.plan.leadership.allocationStrategy = btn.dataset.strategy;
+          renderAll();
+          showToast(`Allocation strategy switched to ${btn.dataset.strategy.toUpperCase()}`);
+        });
+      });
+
+      // Attribution model cards & dashboard quick switcher
+      document.querySelectorAll('[data-attr-model], [data-quick-attr]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.attrModel || btn.dataset.quickAttr;
+          state.plan.leadership.attributionModel = val;
+          renderAll();
+        });
+      });
+
+      // Click function row on dashboard to open its input screen
+      document.querySelectorAll('[data-jump-fn]').forEach((row) => {
+        row.addEventListener('click', () => {
+          state.activeView = row.dataset.jumpFn;
+          renderAll();
+        });
+      });
+
+      // Apply single trade-off concession
+      document.querySelectorAll('[data-apply-tradeoff]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.applyTradeoff;
+          const card = evalRes.tradeoffs.find((t) => t.id === id);
+          if (card && card.apply) {
+            card.apply(state.plan);
+            renderAll();
+            showToast(`Applied concession: ${card.title}`);
+          }
+        });
+      });
+
+      // Inline orchestrate buttons
+      document.querySelectorAll('[data-action="orchestrate"]').forEach((btn) => {
+        btn.addEventListener('click', runAutoOrchestrate);
+      });
+
+      // RACI cycling
+      const raciCycle = ['R', 'A', 'C', 'I'];
+      document.querySelectorAll('[data-raci-row]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rIdx = Number(btn.dataset.raciRow);
+          const col = btn.dataset.raciCol;
+          const cur = state.raci[rIdx][col];
+          state.raci[rIdx][col] = raciCycle[(raciCycle.indexOf(cur) + 1) % raciCycle.length];
+          renderAll();
+        });
+      });
+    }
+
+    function runAutoOrchestrate() {
+      const before = evaluatePlan(state.plan);
+      state.plan = autoOrchestratePlan(state.plan);
+      const after = evaluatePlan(state.plan);
+      renderAll();
+      showToast(`Auto-Orchestrated: ARR gap ${fmtMoney(before.summary.arrGap, true)} → ${fmtMoney(after.summary.arrGap, true)} · CSM load ${Math.round(after.interlocks.csmCapacity.utilizationPct)}%`);
+    }
+
+    function loadScenario(id) {
+      state.scenarioId = id;
+      state.plan = JSON.parse(JSON.stringify(SCENARIOS[id]));
+      document.getElementById('scenario-select-desktop').value = id;
+      document.getElementById('scenario-select-mobile').value = id;
+      renderAll();
+      showToast(`Loaded scenario: ${SCENARIOS[id].name}`);
+    }
+
+    function renderAll() {
+      const evalRes = evaluatePlan(state.plan);
+      renderNavigation(evalRes);
+      renderHealthStrip(evalRes);
+
+      const root = document.getElementById('view-root');
+      if (state.activeView === 'dashboard') {
+        root.innerHTML = renderDashboard(evalRes);
+      } else if (state.activeView === 'leadership') {
+        root.innerHTML = renderLeadershipView(evalRes);
+      } else if (state.activeView === 'raci') {
+        root.innerHTML = renderRaciView(evalRes);
+      } else {
+        root.innerHTML = renderFunctionView(state.activeView, evalRes);
+      }
+      wireViewEvents(evalRes);
+    }
+
+    // Persistent controls
+    document.getElementById('scenario-select-desktop').addEventListener('change', (e) => loadScenario(e.target.value));
+    document.getElementById('scenario-select-mobile').addEventListener('change', (e) => loadScenario(e.target.value));
+    document.getElementById('btn-auto-orchestrate-sidebar').addEventListener('click', runAutoOrchestrate);
+    document.getElementById('btn-auto-orchestrate-mobile').addEventListener('click', runAutoOrchestrate);
+    document.getElementById('btn-auto-orchestrate-top').addEventListener('click', runAutoOrchestrate);
+    document.getElementById('btn-reset-sidebar').addEventListener('click', () => loadScenario(state.scenarioId));
+
+    document.querySelectorAll('#horizon-switcher [data-horizon]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.horizon = btn.dataset.horizon;
+        renderAll();
+      });
+    });
+
+    // Export modal
+    const exportModal = document.getElementById('export-modal');
+    document.getElementById('btn-export-sidebar').addEventListener('click', () => {
+      const evalRes = evaluatePlan(state.plan);
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        scenario: state.plan.name,
+        inputs: state.plan,
+        reconciliation: evalRes.summary,
+        interlocks: evalRes.interlocks,
+        quarters: evalRes.quarters,
+        raci: state.raci
+      };
+      document.getElementById('export-json-text').value = JSON.stringify(payload, null, 2);
+      exportModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-export').addEventListener('click', () => exportModal.classList.add('hidden'));
+    exportModal.addEventListener('click', (e) => {
+      if (e.target === exportModal) exportModal.classList.add('hidden');
+    });
+    document.getElementById('btn-copy-export').addEventListener('click', async () => {
+      const text = document.getElementById('export-json-text').value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Copied GTM plan JSON to clipboard');
+      } catch {
+        document.getElementById('export-json-text').select();
+        document.execCommand('copy');
+        showToast('Copied GTM plan JSON');
+      }
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>

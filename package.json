@@ -1,0 +1,13 @@
+{
+  "name": "cadence-gtm-planner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Orchestrated B2B SaaS Annual & Quarterly GTM Planning Platform across Sales, Marketing, Partners, Self-Serve (SMB), Expansion (CS), and Leadership.",
+  "scripts": {
+    "test": "node --test test/engine.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
