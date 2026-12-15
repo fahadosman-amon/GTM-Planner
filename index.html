@@ -103,6 +103,40 @@
       border: 2px solid var(--card);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
+    .num-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .num-input-wrap:hover {
+      border-color: var(--muted-foreground);
+    }
+    .num-input-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent);
+      background: var(--card);
+    }
+    .num-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      padding: 1px 0;
+      width: 4.5rem;
+    }
+    .num-input-wide {
+      width: 6.5rem;
+    }
     .nav-btn {
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
@@ -1178,6 +1212,7 @@
       scenarioId: 'base',
       activeView: 'dashboard', // dashboard | leadership | sales | marketing | partners | selfServe | expansion | raci
       horizon: 'annual', // 'annual' | '0' | '1' | '2' | '3'
+      leadershipCurrencyMode: 'millions', // 'millions' | 'dollars'
       plan: JSON.parse(JSON.stringify(SCENARIOS.base)),
       raci: JSON.parse(JSON.stringify(DEFAULT_RACI))
     };
@@ -1739,18 +1774,108 @@
     }
 
     // =========================================================================
-    // 6. REUSABLE INPUT CONTROL BUILDER (Zero-jank live sliders)
+    // 6. REUSABLE INPUT CONTROL BUILDER (Direct Editable Number + Synced Slider)
     // =========================================================================
-    function sliderControl({ path, label, value, min, max, step = 1, format = 'int', hint = '' }) {
+    function getFormatSpec(format, useExactDollars = false) {
+      if (format === 'moneyM') {
+        if (useExactDollars) {
+          return { prefix: '$', suffix: '', scale: 1, decimals: 0, wide: true, hardMin: 0 };
+        }
+        return { prefix: '$', suffix: 'M', scale: 1e6, decimals: 2, wide: false, hardMin: 0 };
+      }
+      if (format === 'moneyK') return { prefix: '$', suffix: 'K', scale: 1e3, decimals: 0, wide: false, hardMin: 0 };
+      if (format === 'money') return { prefix: '$', suffix: '', scale: 1, decimals: 0, wide: false, hardMin: 0 };
+      if (format === 'pct') return { prefix: '', suffix: '%', scale: 1, decimals: 1, wide: false, hardMin: 0 };
+      if (format === 'ratio') return { prefix: '', suffix: 'x', scale: 1, decimals: 2, wide: false, hardMin: 0.05 };
+      if (format === 'mo') return { prefix: '', suffix: 'mo', scale: 1, decimals: 0, wide: false, hardMin: 1 };
+      if (format === 'days') return { prefix: '', suffix: 'd', scale: 1, decimals: 0, wide: false, hardMin: 1 };
+      if (format === 'qtr') return { prefix: '', suffix: 'Qs', scale: 1, decimals: 0, wide: false, hardMin: 1 };
+      if (format === 'dec') return { prefix: '', suffix: '', scale: 1, decimals: 1, wide: false, hardMin: 0 };
+      return { prefix: '', suffix: '', scale: 1, decimals: 0, wide: false, hardMin: 0 };
+    }
+
+    function toInputDisplay(val, format, useExactDollars = false) {
+      const n = Number(val);
+      const spec = getFormatSpec(format, useExactDollars);
+      const scaled = n / spec.scale;
+      if (format === 'moneyM' && useExactDollars) {
+        return Math.round(n).toLocaleString('en-US');
+      }
+      if (format === 'money' || format === 'int' || format === 'moneyK') {
+        return Math.round(scaled).toLocaleString('en-US');
+      }
+      if (format === 'pct') {
+        return Number(scaled.toFixed(1)).toString();
+      }
+      return scaled.toFixed(spec.decimals);
+    }
+
+    function parseUserNumber(rawText, format, useExactDollars = false) {
+      if (rawText === null || rawText === undefined) return null;
+      const cleaned = String(rawText).trim().replace(/[$,%\s,]/g, '').toLowerCase();
+      if (!cleaned) return null;
+
+      // Support explicit shorthand suffixes like "24.5m", "850k", "1.2b", "3.5x", "18mo"
+      let explicitMultiplier = null;
+      let numStr = cleaned;
+      if (numStr.endsWith('b')) { explicitMultiplier = 1e9; numStr = numStr.slice(0, -1); }
+      else if (numStr.endsWith('mo')) { numStr = numStr.slice(0, -2); }
+      else if (numStr.endsWith('m')) { explicitMultiplier = 1e6; numStr = numStr.slice(0, -1); }
+      else if (numStr.endsWith('k')) { explicitMultiplier = 1e3; numStr = numStr.slice(0, -1); }
+      else if (numStr.endsWith('qs')) { numStr = numStr.slice(0, -2); }
+      else if (numStr.endsWith('x') || numStr.endsWith('d')) { numStr = numStr.slice(0, -1); }
+
+      const parsed = Number(numStr);
+      if (!Number.isFinite(parsed)) return null;
+
+      const spec = getFormatSpec(format, useExactDollars);
+      let rawVal;
+      if (explicitMultiplier !== null) {
+        rawVal = parsed * explicitMultiplier;
+      } else if (format === 'moneyM' && !useExactDollars && Math.abs(parsed) >= 100000) {
+        // User typed exact dollars (e.g. 24500000) while in $M mode
+        rawVal = parsed;
+      } else if (format === 'moneyK' && Math.abs(parsed) >= 10000) {
+        // User typed exact dollars (e.g. 780000) while in $K mode
+        rawVal = parsed;
+      } else {
+        rawVal = parsed * spec.scale;
+      }
+
+      return Math.max(spec.hardMin, rawVal);
+    }
+
+    function sliderControl({ path, label, value, min, max, step = 1, format = 'int', hint = '', unitMode = null, extraReadoutId = '' }) {
       const id = `ctrl-${path.replace(/\./g, '-')}`;
-      const displayVal = formatControlValue(value, format);
+      const useExactDollars = unitMode === 'dollars';
+      const spec = getFormatSpec(format, useExactDollars);
+      const displayVal = toInputDisplay(value, format, useExactDollars);
+      const effectiveMax = Math.max(max, Number(value) || max);
+      const effectiveMin = Math.min(min, Number(value) || min);
       return `
         <div class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <label for="${id}" class="text-xs font-medium text-[var(--foreground)]">${label}</label>
-            <span id="${id}-val" class="text-xs font-mono font-semibold tabular-nums text-[var(--primary)]">${displayVal}</span>
+            <label for="${id}-num" class="text-xs font-medium text-[var(--foreground)]">${label}</label>
+            <div class="num-input-wrap" title="Click to edit exact value directly">
+              ${spec.prefix ? `<span class="text-xs font-mono text-[var(--muted-foreground)] select-none">${spec.prefix}</span>` : ''}
+              <input
+                id="${id}-num"
+                type="text"
+                inputmode="decimal"
+                data-num-bind="${path}"
+                data-slider-id="${id}"
+                data-format="${format}"
+                data-step="${step}"
+                data-exact-dollars="${useExactDollars ? '1' : '0'}"
+                value="${displayVal}"
+                aria-label="${label}"
+                class="num-input ${spec.wide ? 'num-input-wide' : ''}"
+              />
+              ${spec.suffix ? `<span class="text-xs font-mono text-[var(--muted-foreground)] select-none">${spec.suffix}</span>` : ''}
+            </div>
           </div>
-          <input id="${id}" type="range" data-bind="${path}" data-format="${format}" min="${min}" max="${max}" step="${step}" value="${value}" />
+          <input id="${id}" type="range" data-bind="${path}" data-num-id="${id}-num" data-format="${format}" data-exact-dollars="${useExactDollars ? '1' : '0'}" min="${effectiveMin}" max="${effectiveMax}" step="${step}" value="${value}" />
+          ${extraReadoutId ? `<div id="${extraReadoutId}" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></div>` : ''}
           ${hint ? `<div class="text-xs text-[var(--muted-foreground)]">${hint}</div>` : ''}
         </div>
       `;
@@ -1775,6 +1900,17 @@
     // =========================================================================
     function renderLeadershipView(evalRes) {
       const L = state.plan.leadership;
+      const currencyMode = state.leadershipCurrencyMode;
+      const useExactDollars = currencyMode === 'dollars';
+      const targetEndingArr = L.beginningArr + L.targetNetNewArr;
+      const impliedTargetGrowth = L.beginningArr > 0 ? (L.targetNetNewArr / L.beginningArr) * 100 : 0;
+
+      const rawSeasonSum = L.seasonality.reduce((a, b) => a + Number(b || 0), 0);
+      const normQ = normalizeSeasonality(L.seasonality);
+
+      const sw = L.sharedWeights;
+      const rawWeightSum = Number(sw.marketing || 0) + Number(sw.sales || 0) + Number(sw.partners || 0);
+
       const strategies = [
         { id: 'balanced', name: 'Balanced Efficiency', desc: 'Optimizes ARR growth within payback & Magic Number guardrails across all 5 teams.' },
         { id: 'growth', name: 'Growth-Max', desc: 'Prioritizes AE capacity & demand gen scale to hit aggressive top-line targets.' },
@@ -1788,20 +1924,67 @@
       ];
 
       return `
+        <!-- Leadership Direct-Edit Toolbar -->
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2">
+              <label for="input-fiscal-year" class="text-xs font-medium text-[var(--muted-foreground)]">Fiscal Period</label>
+              <input id="input-fiscal-year" type="text" value="${L.fiscalYear}" maxlength="16" class="w-24 rounded-md bg-[var(--background)] border border-[var(--border)] px-2.5 py-1 text-xs font-mono font-semibold text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+            </div>
+            <div class="hidden sm:block h-4 w-px bg-[var(--border)]"></div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-[var(--muted-foreground)]">Currency Entry</span>
+              <div class="inline-flex rounded-lg bg-[var(--background)] border border-[var(--border)] p-0.5 text-xs">
+                <button type="button" data-currency-mode="millions" data-active="${!useExactDollars}" class="pill-btn px-2.5 py-1 rounded-md cursor-pointer transition">$ Millions ($M)</button>
+                <button type="button" data-currency-mode="dollars" data-active="${useExactDollars}" class="pill-btn px-2.5 py-1 rounded-md cursor-pointer transition">$ Exact Dollars</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-[var(--muted-foreground)] hidden md:inline">Type exact numbers in any box or drag sliders (accepts shorthand like <code class="font-mono text-[var(--foreground)]">24.5M</code>)</span>
+            <button id="btn-reset-leadership" type="button" class="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer transition">Reset Targets</button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 space-y-4">
             <!-- Corporate Revenue Targets -->
             <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
-              <div>
-                <h2 class="text-sm font-semibold">Corporate Revenue & Retention Targets</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Top-down board goals that anchor bottom-up team allocations</p>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold">Corporate Revenue & Retention Targets</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">Edit exact board targets directly or use sliders to model top-down scenarios</p>
+                </div>
+                <span id="leadership-growth-badge" class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold tabular-nums soft-badge-info">+${impliedTargetGrowth.toFixed(1)}% Target YoY</span>
               </div>
+
+              <!-- Direct Target Ending ARR Linked Box -->
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <label for="ctrl-target-ending-arr" class="text-xs font-semibold text-[var(--foreground)] block">Target Ending ARR (Linked)</label>
+                  <span class="text-xs text-[var(--muted-foreground)]">Editing Ending ARR automatically updates Target Net New ARR below</span>
+                </div>
+                <div class="num-input-wrap">
+                  <span class="text-xs font-mono text-[var(--muted-foreground)] select-none">$</span>
+                  <input
+                    id="ctrl-target-ending-arr"
+                    type="text"
+                    inputmode="decimal"
+                    data-exact-dollars="${useExactDollars ? '1' : '0'}"
+                    value="${toInputDisplay(targetEndingArr, 'moneyM', useExactDollars)}"
+                    aria-label="Target Ending ARR"
+                    class="num-input ${useExactDollars ? 'num-input-wide' : ''}"
+                  />
+                  ${!useExactDollars ? `<span class="text-xs font-mono text-[var(--muted-foreground)] select-none">M</span>` : ''}
+                </div>
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                ${sliderControl({ path: 'leadership.beginningArr', label: 'Beginning ARR', value: L.beginningArr, min: 5000000, max: 80000000, step: 1000000, format: 'moneyM' })}
-                ${sliderControl({ path: 'leadership.targetNetNewArr', label: 'Target Net New ARR', value: L.targetNetNewArr, min: 4000000, max: 40000000, step: 200000, format: 'moneyM' })}
-                ${sliderControl({ path: 'leadership.targetNrr', label: 'Target NRR', value: L.targetNrr, min: 95, max: 140, step: 1, format: 'pct' })}
-                ${sliderControl({ path: 'leadership.targetGrr', label: 'Target GRR Floor', value: L.targetGrr, min: 80, max: 98, step: 1, format: 'pct' })}
-                ${sliderControl({ path: 'leadership.grossMarginPct', label: 'SaaS Gross Margin', value: L.grossMarginPct, min: 65, max: 92, step: 1, format: 'pct' })}
+                ${sliderControl({ path: 'leadership.beginningArr', label: 'Beginning ARR', value: L.beginningArr, min: 5000000, max: 80000000, step: 500000, format: 'moneyM', unitMode: currencyMode })}
+                ${sliderControl({ path: 'leadership.targetNetNewArr', label: 'Target Net New ARR', value: L.targetNetNewArr, min: 2000000, max: 40000000, step: 200000, format: 'moneyM', unitMode: currencyMode })}
+                ${sliderControl({ path: 'leadership.targetNrr', label: 'Target NRR', value: L.targetNrr, min: 95, max: 140, step: 0.5, format: 'pct' })}
+                ${sliderControl({ path: 'leadership.targetGrr', label: 'Target GRR Floor', value: L.targetGrr, min: 80, max: 98, step: 0.5, format: 'pct' })}
+                ${sliderControl({ path: 'leadership.grossMarginPct', label: 'SaaS Gross Margin', value: L.grossMarginPct, min: 65, max: 92, step: 0.5, format: 'pct' })}
                 ${sliderControl({ path: 'leadership.targetPipelineCoverage', label: 'Min Pipeline Coverage', value: L.targetPipelineCoverage, min: 2.5, max: 5.5, step: 0.1, format: 'ratio' })}
               </div>
             </div>
@@ -1813,7 +1996,7 @@
                 <p class="text-xs text-[var(--muted-foreground)]">Hard budget and headcount envelopes shared across all five GTM functions</p>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                ${sliderControl({ path: 'leadership.budgetCap', label: 'Total GTM Budget Cap', value: L.budgetCap, min: 5000000, max: 35000000, step: 250000, format: 'moneyM' })}
+                ${sliderControl({ path: 'leadership.budgetCap', label: 'Total GTM Budget Cap', value: L.budgetCap, min: 5000000, max: 35000000, step: 250000, format: 'moneyM', unitMode: currencyMode })}
                 ${sliderControl({ path: 'leadership.headcountCap', label: 'Total GTM Headcount Cap', value: L.headcountCap, min: 25, max: 160, step: 1, format: 'int' })}
                 ${sliderControl({ path: 'leadership.maxCacPaybackMonths', label: 'Max Blended CAC Payback', value: L.maxCacPaybackMonths, min: 8, max: 30, step: 1, format: 'mo' })}
                 ${sliderControl({ path: 'leadership.minMagicNumber', label: 'Min GTM Magic Number', value: L.minMagicNumber, min: 0.5, max: 1.5, step: 0.05, format: 'ratio' })}
@@ -1822,12 +2005,29 @@
 
             <!-- Quarterly Seasonality -->
             <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
-              <div>
-                <h2 class="text-sm font-semibold">Quarterly Bookings Seasonality Curve</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Relative quarterly weights (auto-normalized to 100%)</p>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold">Quarterly Bookings Seasonality Curve</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">Enter exact quarterly % weights (auto-normalized in calculations)</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="seasonality-sum-badge" class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold tabular-nums ${Math.abs(rawSeasonSum - 100) < 0.1 ? 'soft-badge-ok' : 'soft-badge-warn'}">
+                    Sum: ${Number(rawSeasonSum.toFixed(1))}%
+                  </span>
+                  <button id="btn-normalize-seasonality" type="button" class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer transition">Normalize 100%</button>
+                </div>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                ${[0, 1, 2, 3].map((i) => sliderControl({ path: `leadership.seasonality.${i}`, label: `Q${i + 1} Weight`, value: L.seasonality[i], min: 10, max: 45, step: 1, format: 'pct' })).join('')}
+                ${[0, 1, 2, 3].map((i) => sliderControl({
+                  path: `leadership.seasonality.${i}`,
+                  label: `Q${i + 1}`,
+                  value: L.seasonality[i],
+                  min: 5,
+                  max: 50,
+                  step: 1,
+                  format: 'pct',
+                  extraReadoutId: `season-q-arr-${i}`
+                })).join('')}
               </div>
             </div>
           </div>
@@ -1858,11 +2058,17 @@
                 `).join('')}
               </div>
               ${L.attributionModel === 'shared' ? `
-                <div class="pt-2 border-t border-[var(--border)] space-y-3">
-                  <div class="text-xs font-medium text-[var(--muted-foreground)]">Shared Credit Weights (Marketing / Sales / Partners)</div>
-                  ${sliderControl({ path: 'leadership.sharedWeights.marketing', label: 'Marketing Weight', value: L.sharedWeights.marketing, min: 10, max: 70, step: 5, format: 'pct' })}
-                  ${sliderControl({ path: 'leadership.sharedWeights.sales', label: 'Direct Sales Weight', value: L.sharedWeights.sales, min: 20, max: 80, step: 5, format: 'pct' })}
-                  ${sliderControl({ path: 'leadership.sharedWeights.partners', label: 'Partner Co-Sell Weight', value: L.sharedWeights.partners, min: 5, max: 50, step: 5, format: 'pct' })}
+                <div class="pt-3 border-t border-[var(--border)] space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs font-medium text-[var(--muted-foreground)]">Shared Credit Weights</div>
+                    <div class="flex items-center gap-2">
+                      <span id="shared-weight-sum-badge" class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold tabular-nums ${Math.abs(rawWeightSum - 100) < 0.1 ? 'soft-badge-ok' : 'soft-badge-warn'}">Sum: ${Number(rawWeightSum.toFixed(1))}%</span>
+                      <button id="btn-normalize-weights" type="button" class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer transition">Normalize 100%</button>
+                    </div>
+                  </div>
+                  ${sliderControl({ path: 'leadership.sharedWeights.marketing', label: 'Marketing Weight', value: L.sharedWeights.marketing, min: 5, max: 75, step: 1, format: 'pct' })}
+                  ${sliderControl({ path: 'leadership.sharedWeights.sales', label: 'Direct Sales Weight', value: L.sharedWeights.sales, min: 15, max: 85, step: 1, format: 'pct' })}
+                  ${sliderControl({ path: 'leadership.sharedWeights.partners', label: 'Partner Co-Sell Weight', value: L.sharedWeights.partners, min: 5, max: 50, step: 1, format: 'pct' })}
                 </div>
               ` : ''}
             </div>
@@ -2416,30 +2622,252 @@
       cur[parts[parts.length - 1]] = value;
     }
 
+    function getByPath(obj, path) {
+      const parts = path.split('.');
+      let cur = obj;
+      for (let i = 0; i < parts.length; i++) {
+        if (cur == null) return undefined;
+        cur = cur[parts[i]];
+      }
+      return cur;
+    }
+
+    function syncLivePanels(activeInputId = null) {
+      const updatedEval = evaluatePlan(state.plan);
+      renderHealthStrip(updatedEval);
+      renderNavigation(updatedEval);
+
+      const outPanel = document.getElementById('live-output-panel');
+      if (outPanel) {
+        if (state.activeView === 'leadership') {
+          outPanel.innerHTML = renderLeadershipOutput(updatedEval);
+        } else if (state.activeView !== 'dashboard' && state.activeView !== 'raci') {
+          outPanel.innerHTML = renderFunctionOutput(state.activeView, updatedEval);
+        }
+      }
+
+      if (state.activeView === 'leadership') {
+        const L = state.plan.leadership;
+        const useExactDollars = state.leadershipCurrencyMode === 'dollars';
+
+        const growthBadge = document.getElementById('leadership-growth-badge');
+        if (growthBadge) {
+          const pct = L.beginningArr > 0 ? (L.targetNetNewArr / L.beginningArr) * 100 : 0;
+          growthBadge.textContent = `+${pct.toFixed(1)}% Target YoY`;
+        }
+
+        const endingInput = document.getElementById('ctrl-target-ending-arr');
+        if (endingInput && activeInputId !== 'ctrl-target-ending-arr') {
+          endingInput.value = toInputDisplay(L.beginningArr + L.targetNetNewArr, 'moneyM', useExactDollars);
+        }
+
+        const rawSeasonSum = L.seasonality.reduce((a, b) => a + Number(b || 0), 0);
+        const seasonBadge = document.getElementById('seasonality-sum-badge');
+        if (seasonBadge) {
+          seasonBadge.textContent = `Sum: ${Number(rawSeasonSum.toFixed(1))}%`;
+          seasonBadge.className = `px-2 py-0.5 rounded-full text-xs font-mono font-semibold tabular-nums ${Math.abs(rawSeasonSum - 100) < 0.1 ? 'soft-badge-ok' : 'soft-badge-warn'}`;
+        }
+        const normQ = normalizeSeasonality(L.seasonality);
+        for (let i = 0; i < 4; i++) {
+          const el = document.getElementById(`season-q-arr-${i}`);
+          if (el) el.textContent = `${Math.round(normQ[i])}% · ${fmtMoneyCompact(L.targetNetNewArr * (normQ[i] / 100))}`;
+        }
+
+        const weightBadge = document.getElementById('shared-weight-sum-badge');
+        if (weightBadge) {
+          const sw = L.sharedWeights;
+          const sum = Number(sw.marketing || 0) + Number(sw.sales || 0) + Number(sw.partners || 0);
+          weightBadge.textContent = `Sum: ${Number(sum.toFixed(1))}%`;
+          weightBadge.className = `px-2 py-0.5 rounded-full text-xs font-mono font-semibold tabular-nums ${Math.abs(sum - 100) < 0.1 ? 'soft-badge-ok' : 'soft-badge-warn'}`;
+        }
+      }
+    }
+
     function wireViewEvents(evalRes) {
-      // Smooth range slider binding (updates readouts, top health strip, sidebar badges, and live output panel WITHOUT destroying active input focus!)
-      document.querySelectorAll('input[data-bind]').forEach((input) => {
-        input.addEventListener('input', (e) => {
+      // Populate initial quarterly dollar readouts on Leadership view
+      if (state.activeView === 'leadership') {
+        const L = state.plan.leadership;
+        const normQ = normalizeSeasonality(L.seasonality);
+        for (let i = 0; i < 4; i++) {
+          const el = document.getElementById(`season-q-arr-${i}`);
+          if (el) el.textContent = `${Math.round(normQ[i])}% · ${fmtMoneyCompact(L.targetNetNewArr * (normQ[i] / 100))}`;
+        }
+      }
+
+      // 1. Range slider binding -> syncs paired numeric box + live panels
+      document.querySelectorAll('input[data-bind]').forEach((slider) => {
+        slider.addEventListener('input', (e) => {
           const path = e.target.dataset.bind;
           const format = e.target.dataset.format;
+          const useExactDollars = e.target.dataset.exactDollars === '1';
           const val = Number(e.target.value);
           setByPath(state.plan, path, val);
-          const readout = document.getElementById(`${e.target.id}-val`);
-          if (readout) readout.textContent = formatControlValue(val, format);
 
-          const updatedEval = evaluatePlan(state.plan);
-          renderHealthStrip(updatedEval);
-          renderNavigation(updatedEval);
-          const outPanel = document.getElementById('live-output-panel');
-          if (outPanel) {
-            if (state.activeView === 'leadership') {
-              outPanel.innerHTML = renderLeadershipOutput(updatedEval);
-            } else {
-              outPanel.innerHTML = renderFunctionOutput(state.activeView, updatedEval);
-            }
+          const numInput = document.getElementById(e.target.dataset.numId);
+          if (numInput) {
+            numInput.value = toInputDisplay(val, format, useExactDollars);
           }
+          syncLivePanels(e.target.id);
         });
       });
+
+      // 2. Direct editable numeric box binding -> parses live & syncs paired slider + live panels
+      document.querySelectorAll('input[data-num-bind]').forEach((numInput) => {
+        numInput.addEventListener('focus', (e) => {
+          e.target.select();
+        });
+
+        numInput.addEventListener('input', (e) => {
+          const path = e.target.dataset.numBind;
+          const format = e.target.dataset.format;
+          const useExactDollars = e.target.dataset.exactDollars === '1';
+          const parsed = parseUserNumber(e.target.value, format, useExactDollars);
+          if (parsed === null) return;
+
+          setByPath(state.plan, path, parsed);
+          const slider = document.getElementById(e.target.dataset.sliderId);
+          if (slider) {
+            if (parsed > Number(slider.max)) slider.max = String(parsed);
+            if (parsed < Number(slider.min)) slider.min = String(parsed);
+            slider.value = String(parsed);
+          }
+          syncLivePanels(e.target.id);
+        });
+
+        numInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.target.blur();
+            return;
+          }
+          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            const path = e.target.dataset.numBind;
+            const format = e.target.dataset.format;
+            const useExactDollars = e.target.dataset.exactDollars === '1';
+            const step = Number(e.target.dataset.step) || 1;
+            const mult = e.shiftKey ? 5 : 1;
+            const dir = e.key === 'ArrowUp' ? 1 : -1;
+            const spec = getFormatSpec(format, useExactDollars);
+            const cur = Number(getByPath(state.plan, path)) || 0;
+            const next = Math.max(spec.hardMin, Number((cur + dir * step * mult).toFixed(4)));
+            setByPath(state.plan, path, next);
+            e.target.value = toInputDisplay(next, format, useExactDollars);
+            const slider = document.getElementById(e.target.dataset.sliderId);
+            if (slider) {
+              if (next > Number(slider.max)) slider.max = String(next);
+              if (next < Number(slider.min)) slider.min = String(next);
+              slider.value = String(next);
+            }
+            syncLivePanels(e.target.id);
+          }
+        });
+
+        numInput.addEventListener('blur', (e) => {
+          const path = e.target.dataset.numBind;
+          const format = e.target.dataset.format;
+          const useExactDollars = e.target.dataset.exactDollars === '1';
+          const parsed = parseUserNumber(e.target.value, format, useExactDollars);
+          const finalVal = parsed !== null ? parsed : Number(getByPath(state.plan, path)) || 0;
+          setByPath(state.plan, path, finalVal);
+          e.target.value = toInputDisplay(finalVal, format, useExactDollars);
+          const slider = document.getElementById(e.target.dataset.sliderId);
+          if (slider) {
+            if (finalVal > Number(slider.max)) slider.max = String(finalVal);
+            if (finalVal < Number(slider.min)) slider.min = String(finalVal);
+            slider.value = String(finalVal);
+          }
+          syncLivePanels(null);
+        });
+      });
+
+      // 3. Linked Target Ending ARR box (Leadership view)
+      const endingInput = document.getElementById('ctrl-target-ending-arr');
+      if (endingInput) {
+        endingInput.addEventListener('focus', (e) => e.target.select());
+        endingInput.addEventListener('input', (e) => {
+          const useExactDollars = e.target.dataset.exactDollars === '1';
+          const parsedEnding = parseUserNumber(e.target.value, 'moneyM', useExactDollars);
+          if (parsedEnding === null) return;
+          const netNew = Math.max(0, parsedEnding - state.plan.leadership.beginningArr);
+          state.plan.leadership.targetNetNewArr = netNew;
+
+          const netNewNum = document.getElementById('ctrl-leadership-targetNetNewArr-num');
+          const netNewSlider = document.getElementById('ctrl-leadership-targetNetNewArr');
+          if (netNewNum) netNewNum.value = toInputDisplay(netNew, 'moneyM', useExactDollars);
+          if (netNewSlider) {
+            if (netNew > Number(netNewSlider.max)) netNewSlider.max = String(netNew);
+            if (netNew < Number(netNewSlider.min)) netNewSlider.min = String(netNew);
+            netNewSlider.value = String(netNew);
+          }
+          syncLivePanels('ctrl-target-ending-arr');
+        });
+        endingInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') e.target.blur();
+        });
+        endingInput.addEventListener('blur', (e) => {
+          const useExactDollars = e.target.dataset.exactDollars === '1';
+          const total = state.plan.leadership.beginningArr + state.plan.leadership.targetNetNewArr;
+          e.target.value = toInputDisplay(total, 'moneyM', useExactDollars);
+          syncLivePanels(null);
+        });
+      }
+
+      // 4. Fiscal Period text input (Leadership view)
+      const fyInput = document.getElementById('input-fiscal-year');
+      if (fyInput) {
+        fyInput.addEventListener('input', (e) => {
+          const val = e.target.value.trim() || 'FY2027';
+          state.plan.leadership.fiscalYear = val;
+          syncLivePanels('input-fiscal-year');
+        });
+      }
+
+      // 5. Currency Entry Mode toggle ($M vs Exact $)
+      document.querySelectorAll('[data-currency-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.leadershipCurrencyMode = btn.dataset.currencyMode;
+          renderAll();
+        });
+      });
+
+      // 6. Reset Leadership targets to current scenario defaults
+      const resetLeadershipBtn = document.getElementById('btn-reset-leadership');
+      if (resetLeadershipBtn) {
+        resetLeadershipBtn.addEventListener('click', () => {
+          state.plan.leadership = JSON.parse(JSON.stringify(SCENARIOS[state.scenarioId].leadership));
+          renderAll();
+          showToast('Reset Leadership targets to scenario defaults');
+        });
+      }
+
+      // 7. Normalize Seasonality to 100%
+      const normSeasonBtn = document.getElementById('btn-normalize-seasonality');
+      if (normSeasonBtn) {
+        normSeasonBtn.addEventListener('click', () => {
+          const norm = normalizeSeasonality(state.plan.leadership.seasonality);
+          const rounded = norm.map((v) => Math.round(v));
+          const diff = 100 - rounded.reduce((a, b) => a + b, 0);
+          rounded[3] += diff;
+          state.plan.leadership.seasonality = rounded;
+          renderAll();
+          showToast('Normalized quarterly seasonality to 100%');
+        });
+      }
+
+      // 8. Normalize Shared Attribution Weights to 100%
+      const normWeightsBtn = document.getElementById('btn-normalize-weights');
+      if (normWeightsBtn) {
+        normWeightsBtn.addEventListener('click', () => {
+          const sw = state.plan.leadership.sharedWeights;
+          const total = (Number(sw.marketing) + Number(sw.sales) + Number(sw.partners)) || 100;
+          const m = Math.round((sw.marketing / total) * 100);
+          const p = Math.round((sw.partners / total) * 100);
+          const s = Math.max(0, 100 - m - p);
+          state.plan.leadership.sharedWeights = { marketing: m, sales: s, partners: p };
+          renderAll();
+          showToast('Normalized shared attribution weights to 100%');
+        });
+      }
 
       // Strategy cards
       document.querySelectorAll('[data-strategy]').forEach((btn) => {
